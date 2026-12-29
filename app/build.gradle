@@ -11,8 +11,12 @@ android {
         minSdk 21
         targetSdk 34
 
-        versionName "20.2.6"
-        versionCode = 57
+        // Set by the build workflow. 0 means a local build, which doesn't look for updates by itself.
+        def athenaBuild = (project.findProperty("athenaBuild") ?: "0").toInteger()
+        buildConfigField "int", "ATHENA_BUILD", athenaBuild.toString()
+
+        versionName "20.2.6-athena." + athenaBuild
+        versionCode = 1000 + athenaBuild
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
@@ -93,6 +97,16 @@ android {
         }
     }
 
+    signingConfigs {
+        athena {
+            // The keystore itself is the secret, not its password
+            storeFile file(System.getenv("ATHENA_KEYSTORE_FILE") ?: "missing.p12")
+            storePassword "athena"
+            keyAlias "athena"
+            keyPassword "athena"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".noirdebug"
@@ -138,8 +152,8 @@ android {
             applicationIdSuffix ".athena"
             resValue "string", "app_label", "Athena"
 
-            // Personal sideloaded build, so there is no private release key
-            signingConfig signingConfigs.debug
+            // Updates only install over a build that was signed with the same key
+            signingConfig System.getenv("ATHENA_KEYSTORE_FILE") ? signingConfigs.athena : signingConfigs.debug
 
             resValue "string", "app_label_root", "Athena (Root)"
             resValue "string", "app_label_game", "Athena (Game)"

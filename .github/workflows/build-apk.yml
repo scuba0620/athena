@@ -19,19 +19,35 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Build and test the cover screen button mapping
-        run: ./gradlew --continue assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest --tests '*CoverTriggerMapperTest'
+      - name: Load the signing key
+        env:
+          ATHENA_KEYSTORE: ${{ secrets.ATHENA_KEYSTORE }}
+        run: |
+          if [ -n "$ATHENA_KEYSTORE" ]; then
+            printf '%s' "$ATHENA_KEYSTORE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/athena.p12"
+            keytool -list -keystore "$RUNNER_TEMP/athena.p12" -storepass athena -alias athena
+            echo "ATHENA_KEYSTORE_FILE=$RUNNER_TEMP/athena.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::The ATHENA_KEYSTORE secret is not set, so this build won't be released"
+          fi
+      - name: Build and test
+        run: >
+          ./gradlew --continue -PathenaBuild=${{ github.run_number }}
+          assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest
+          --tests '*CoverTriggerMapperTest' --tests '*AppUpdaterTest'
       - uses: actions/upload-artifact@v4
         with:
           name: athena-arm64
           path: app/build/outputs/apk/nonRoot_game/release/*arm64-v8a*.apk
           if-no-files-found: error
+      # A release with any other key couldn't be installed as an update
       - name: Publish the APK as a release
+        if: env.ATHENA_KEYSTORE_FILE != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/nonRoot_game/release/*arm64-v8a*.apk Athena.apk
+          git log -1 --format=%B > notes.txt
           gh release create "athena-${{ github.run_number }}" Athena.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Athena build ${{ github.run_number }}" \
-            --notes "Download Athena.apk below and open it on your phone. For 64-bit ARM devices."
+            --title "Athena build ${{ github.run_number }}" --notes-file notes.txt
