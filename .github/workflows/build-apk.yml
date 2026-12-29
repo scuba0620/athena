@@ -19,10 +19,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Test the cover screen button mapping
-        run: ./gradlew testNonRoot_gameReleaseUnitTest --tests '*CoverTriggerMapperTest'
-      - name: Build
-        run: ./gradlew assembleNonRoot_gameRelease
+      - name: Build and test the cover screen button mapping
+        run: ./gradlew --continue assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest --tests '*CoverTriggerMapperTest'
       - uses: actions/upload-artifact@v4
         with:
           name: athena-arm64
