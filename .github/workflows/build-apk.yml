@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -26,3 +26,12 @@ jobs:
           name: athena-arm64
           path: app/build/outputs/apk/nonRoot_game/release/*arm64-v8a*.apk
           if-no-files-found: error
+      - name: Publish the APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/nonRoot_game/release/*arm64-v8a*.apk Athena.apk
+          gh release create "athena-${{ github.run_number }}" Athena.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Athena build ${{ github.run_number }}" \
+            --notes "Download Athena.apk below and open it on your phone. For 64-bit ARM devices."
