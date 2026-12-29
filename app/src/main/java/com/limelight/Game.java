@@ -1124,9 +1124,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
             coverScreenTriggers = new CoverScreenTriggers(this,
                     prefConfig.coverTriggersSwapShoulders, prefConfig.coverTriggersSwapSides,
+                    prefConfig.coverTriggersHaptics,
                     buttons -> virtualController.setCoverButtons(buttons));
         }
         coverScreenTriggers.setWanted(wanted);
+    }
+
+    public void editCoverScreenTriggers() {
+        if (!prefConfig.coverScreenTriggers || virtualController == null || !virtualController.isShown()) {
+            prefConfig.coverScreenTriggers = false;
+            toggleCoverScreenTriggers();
+        }
+        if (coverScreenTriggers != null) {
+            coverScreenTriggers.startEditing((FrameLayout) rootView);
+        }
     }
 
     public void toggleCoverScreenTriggers() {
@@ -4038,6 +4049,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
+        if (coverScreenTriggers != null && coverScreenTriggers.isEditing()) {
+            coverScreenTriggers.stopEditing();
+            return;
+        }
         if(prefConfig.enableBackMenu){
             showGameMenu(null);
             return;

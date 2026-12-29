@@ -1,12 +1,16 @@
 package com.limelight.binding.input.virtual_controller.cover;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Display;
 import android.view.Surface;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -22,6 +26,7 @@ import androidx.window.java.area.WindowAreaControllerCallbackAdapter;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader;
 
 import java.util.List;
 
@@ -39,13 +44,20 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     // The reported status flickers briefly when folding, unfolding and ending a session
     private static final long STATUS_SETTLE_MS = 300;
 
+    private static final String LAYOUT_PREF = "cover_layout";
+
     // The display that we are presenting on, so it isn't mistaken for an external monitor
     private static int coverDisplayId = Display.INVALID_DISPLAY;
 
     private final Activity activity;
     private final Listener listener;
-    private final boolean swapShoulders;
-    private final boolean swapSides;
+    private final CoverHaptics haptics;
+    private final SharedPreferences layoutPrefs;
+    private CoverLayout layout;
+    private CoverLayout editingLayout;
+    private CoverTriggerView view;
+    private CoverLayoutEditor editor;
+    private int buttons = CoverTriggerMapper.NONE;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Consumer<List<WindowAreaInfo>> areaListener = this::onAreasChanged;
 
@@ -63,11 +75,17 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private boolean shownUnsupported;
     private boolean shownTurnAround;
 
-    public CoverScreenTriggers(Activity activity, boolean swapShoulders, boolean swapSides, Listener listener) {
+    public CoverScreenTriggers(Activity activity, boolean swapShoulders, boolean swapSides,
+                               String hapticStrength, Listener listener) {
         this.activity = activity;
-        this.swapShoulders = swapShoulders;
-        this.swapSides = swapSides;
         this.listener = listener;
+        haptics = new CoverHaptics(activity, hapticStrength);
+
+        // Next to the on-screen button positions, so that resetting those resets this too
+        layoutPrefs = activity.getSharedPreferences(
+                VirtualControllerConfigurationLoader.OSC_PREFERENCE, Context.MODE_PRIVATE);
+        layout = new CoverLayout(swapShoulders, swapSides);
+        layout.load(layoutPrefs.getString(LAYOUT_PREF, null));
 
         try {
             controller = new WindowAreaControllerCallbackAdapter(WindowAreaController.getOrCreate());
@@ -96,7 +114,64 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
                 maybeStart();
             }
         } else {
+            stopEditing();
             closeSession();
+        }
+    }
+
+    public boolean isEditing() {
+        return editor != null;
+    }
+
+    /** Opens the editor on top of the stream. Nothing is sent to the host while it's open. */
+    public void startEditing(FrameLayout parent) {
+        if (editor != null) {
+            return;
+        }
+        releaseButtons();
+
+        CoverLayout draft = layout.copy();
+        editor = new CoverLayoutEditor(activity, draft, new CoverLayoutEditor.Listener() {
+            @Override
+            public void onLayoutChanged() {
+                if (view != null) {
+                    view.invalidate();
+                }
+            }
+
+            @Override
+            public void onSave() {
+                layout = draft;
+                layoutPrefs.edit().putString(LAYOUT_PREF, layout.serialize()).apply();
+                stopEditing();
+            }
+
+            @Override
+            public void onCancel() {
+                stopEditing();
+            }
+        });
+        parent.addView(editor, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        editingLayout = draft;
+        if (view != null) {
+            view.setLayout(draft);
+        }
+    }
+
+    /** Closes the editor. Anything that wasn't saved is dropped. */
+    public void stopEditing() {
+        if (editor == null) {
+            return;
+        }
+        ((ViewGroup) editor.getParent()).removeView(editor);
+        editor = null;
+        editingLayout = null;
+        // A finger that is still down belongs to the editor, not to the game
+        buttons = CoverTriggerMapper.NONE;
+        if (view != null) {
+            view.releaseAll();
+            view.setLayout(layout);
         }
     }
 
@@ -170,8 +245,8 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
             return;
         }
 
-        CoverTriggerView view =
-                new CoverTriggerView(newSession.getContext(), this, swapShoulders, swapSides);
+        view = new CoverTriggerView(newSession.getContext(), this,
+                editingLayout != null ? editingLayout : layout);
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {
@@ -205,6 +280,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
 
         starting = false;
         session = null;
+        view = null;
         coverDisplayId = Display.INVALID_DISPLAY;
         endedBySystem = !closing;
         closing = false;
@@ -228,12 +304,36 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     }
 
     @Override
-    public void onCoverButtonsChanged(int buttons) {
-        listener.onCoverButtonsChanged(wanted ? buttons : CoverTriggerMapper.NONE);
+    public void onCoverButtonsChanged(int newButtons) {
+        if (!wanted) {
+            return;
+        }
+        haptics.onPressed(newButtons & ~buttons);
+        buttons = newButtons;
+        if (editor != null) {
+            editor.setPressedButtons(newButtons);
+        } else {
+            listener.onCoverButtonsChanged(newButtons);
+        }
+    }
+
+    @Override
+    public void onCoverFingersMoved(float[] fingers) {
+        if (editor != null) {
+            editor.setFingers(fingers);
+        }
     }
 
     /** Never leave a button held on the host when the cover screen goes away mid-press. */
     private void releaseButtons() {
+        buttons = CoverTriggerMapper.NONE;
+        if (view != null) {
+            view.releaseAll();
+        }
+        if (editor != null) {
+            editor.setPressedButtons(CoverTriggerMapper.NONE);
+            editor.setFingers(new float[0]);
+        }
         listener.onCoverButtonsChanged(CoverTriggerMapper.NONE);
     }
 

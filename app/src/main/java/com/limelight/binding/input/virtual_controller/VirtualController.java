@@ -153,7 +153,8 @@ public class VirtualController {
     public void setCoverButtons(int buttons) {
         if (coverButtons != buttons) {
             coverButtons = buttons;
-            sendControllerInputContext();
+            // The cover screen does its own vibration
+            sendAndRetransmit();
         }
     }
 
@@ -268,10 +269,7 @@ public class VirtualController {
     }
 
     public void sendControllerInputContext(long vibrationDuration, int vibrationAmplitude) {
-        // Cancel retransmissions of prior gamepad inputs
-        handler.removeCallbacks(delayedRetransmitRunnable);
-
-        sendControllerInputContextInternal();
+        sendAndRetransmit();
         if (frame_layout != null && PreferenceConfiguration.readPreferences(context).enableKeyboardVibrate) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                 VibrationEffect effect;
@@ -288,6 +286,13 @@ public class VirtualController {
                 vibrator.vibrate(vibrationDuration);
             }
         }
+    }
+
+    private void sendAndRetransmit() {
+        // Cancel retransmissions of prior gamepad inputs
+        handler.removeCallbacks(delayedRetransmitRunnable);
+
+        sendControllerInputContextInternal();
         // HACK: GFE sometimes discards gamepad packets when they are received
         // very shortly after another. This can be critical if an axis zeroing packet
         // is lost and causes an analog stick to get stuck. To avoid this, we retransmit

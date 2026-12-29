@@ -22,30 +22,34 @@ class CoverTriggerView extends View {
         int getInnerRotation();
 
         void onCoverButtonsChanged(int buttons);
-    }
 
-    private static final float SIDE = CoverTriggerMapper.SIDE_FRACTION;
+        /** @param fingers x and y of each finger, as the player sees them */
+        void onCoverFingersMoved(float[] fingers);
+    }
 
     // Dim, because the panel faces away from the player and stays on for a long time
     private static final int OUTLINE_COLOR = 0xFF303030;
     private static final int PRESSED_COLOR = 0xFF40407A;
 
     private final Host host;
-    private final boolean swapShoulders;
-    private final boolean swapSides;
+    private CoverLayout layout;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    // Pointer ID -> zone. A finger keeps the zone that it landed in until it lifts, so drifting
+    // Pointer ID -> button. A finger keeps the button that it landed on until it lifts, so drifting
     // on a surface that the player can't see doesn't let go of a held trigger.
     private final SparseIntArray pointers = new SparseIntArray();
     private int buttons = CoverTriggerMapper.NONE;
 
-    CoverTriggerView(Context context, Host host, boolean swapShoulders, boolean swapSides) {
+    CoverTriggerView(Context context, Host host, CoverLayout layout) {
         super(context);
         this.host = host;
-        this.swapShoulders = swapShoulders;
-        this.swapSides = swapSides;
+        this.layout = layout;
         setBackgroundColor(Color.BLACK);
+    }
+
+    void setLayout(CoverLayout layout) {
+        this.layout = layout;
+        invalidate();
     }
 
     @Override
@@ -74,17 +78,42 @@ class CoverTriggerView extends View {
         }
     }
 
-    private int zoneAt(float x, float y) {
+    private int getCoverRotation() {
         Display display = getDisplay();
-        return CoverTriggerMapper.zoneAt(x, y,
-                display != null ? display.getRotation() : Surface.ROTATION_0,
-                host.getInnerRotation(), swapShoulders, swapSides);
+        return display != null ? display.getRotation() : Surface.ROTATION_0;
+    }
+
+    private float[] toPlayer(MotionEvent event, int index) {
+        return CoverTriggerMapper.toPlayer(
+                event.getX(index) / Math.max(getWidth(), 1), event.getY(index) / Math.max(getHeight(), 1),
+                getCoverRotation(), host.getInnerRotation());
+    }
+
+    private float[] toCover(float x, float y) {
+        return CoverTriggerMapper.toCover(x, y, getCoverRotation(), host.getInnerRotation());
+    }
+
+    private void reportFingers(MotionEvent event) {
+        int action = event.getActionMasked();
+        boolean allUp = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+        int lifted = action == MotionEvent.ACTION_POINTER_UP ? event.getActionIndex() : -1;
+
+        float[] fingers = new float[allUp ? 0 : (event.getPointerCount() - (lifted == -1 ? 0 : 1)) * 2];
+        for (int i = 0, out = 0; out < fingers.length; i++) {
+            if (i != lifted) {
+                float[] point = toPlayer(event, i);
+                fingers[out++] = point[0];
+                fingers[out++] = point[1];
+            }
+        }
+        host.onCoverFingersMoved(fingers);
     }
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         int index = event.getActionIndex();
+        reportFingers(event);
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -92,10 +121,10 @@ class CoverTriggerView extends View {
                 requestUnbufferedDispatch(event);
                 // fall through
             case MotionEvent.ACTION_POINTER_DOWN:
-                if (getWidth() > 0 && getHeight() > 0) {
-                    pointers.put(event.getPointerId(index),
-                            zoneAt(event.getX(index) / getWidth(), event.getY(index) / getHeight()));
-                }
+                float[] point = toPlayer(event, index);
+                int zone = layout.zoneAt(point[0], point[1]);
+                pointers.put(event.getPointerId(index),
+                        zone == -1 ? CoverTriggerMapper.NONE : layout.getButton(zone));
                 break;
             case MotionEvent.ACTION_POINTER_UP:
                 pointers.delete(event.getPointerId(index));
@@ -110,6 +139,13 @@ class CoverTriggerView extends View {
 
         updateButtons();
         return true;
+    }
+
+    /** Forgets every finger without reporting it. Each has to lift and touch again to press. */
+    void releaseAll() {
+        pointers.clear();
+        buttons = CoverTriggerMapper.NONE;
+        invalidate();
     }
 
     private void updateButtons() {
@@ -129,49 +165,29 @@ class CoverTriggerView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        // The untouchable strip runs along the axis that separates the player's hands
-        boolean sidesAlongX = zoneAt(0.5f, 0.25f) == CoverTriggerMapper.NONE;
-
-        for (int side = 0; side < 2; side++) {
-            for (int half = 0; half < 2; half++) {
-                float sideStart = side == 0 ? 0 : 1 - SIDE;
-                float halfStart = half * 0.5f;
-                if (sidesAlongX) {
-                    drawZone(canvas, sideStart, halfStart, sideStart + SIDE, halfStart + 0.5f);
-                } else {
-                    drawZone(canvas, halfStart, sideStart, halfStart + 0.5f, sideStart + SIDE);
-                }
-            }
-        }
-    }
-
-    private void drawZone(Canvas canvas, float left, float top, float right, float bottom) {
-        int zone = zoneAt((left + right) / 2, (top + bottom) / 2);
         float unit = Math.min(getWidth(), getHeight()) / 100f;
-        float x1 = left * getWidth() + unit;
-        float y1 = top * getHeight() + unit;
-        float x2 = right * getWidth() - unit;
-        float y2 = bottom * getHeight() - unit;
+        for (int i = 0; i < CoverLayout.ZONE_COUNT; i++) {
+            float[] zone = layout.getZone(i);
+            float[] a = toCover(zone[CoverLayout.LEFT], zone[CoverLayout.TOP]);
+            float[] b = toCover(zone[CoverLayout.RIGHT], zone[CoverLayout.BOTTOM]);
+            float left = Math.min(a[0], b[0]) * getWidth() + unit;
+            float top = Math.min(a[1], b[1]) * getHeight() + unit;
+            float right = Math.max(a[0], b[0]) * getWidth() - unit;
+            float bottom = Math.max(a[1], b[1]) * getHeight() - unit;
+            int button = layout.getButton(i);
+            boolean pressed = (buttons & button) != 0;
 
-        paint.setStrokeWidth(unit / 2);
-        paint.setColor((buttons & zone) != 0 ? PRESSED_COLOR : OUTLINE_COLOR);
-        paint.setStyle((buttons & zone) != 0 ? Paint.Style.FILL : Paint.Style.STROKE);
-        canvas.drawRect(x1, y1, x2, y2, paint);
+            paint.setStrokeWidth(unit / 2);
+            paint.setColor(pressed ? PRESSED_COLOR : OUTLINE_COLOR);
+            paint.setStyle(pressed ? Paint.Style.FILL : Paint.Style.STROKE);
+            canvas.drawRect(left, top, right, bottom, paint);
 
-        paint.setColor(OUTLINE_COLOR);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(unit * 14);
-        canvas.drawText(label(zone), (x1 + x2) / 2, (y1 + y2) / 2 + unit * 5, paint);
-    }
-
-    private static String label(int zone) {
-        switch (zone) {
-            case CoverTriggerMapper.LB: return "LB";
-            case CoverTriggerMapper.RB: return "RB";
-            case CoverTriggerMapper.LT: return "LT";
-            case CoverTriggerMapper.RT: return "RT";
-            default: return "";
+            paint.setColor(OUTLINE_COLOR);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(unit * 14);
+            canvas.drawText(CoverTriggerMapper.label(button),
+                    (left + right) / 2, (top + bottom) / 2 + unit * 5, paint);
         }
     }
 }

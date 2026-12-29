@@ -256,6 +256,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
             options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_model), true, game::toggleVirtualController));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 options.add(new MenuOption(getString(R.string.game_menu_toggle_cover_triggers), true, game::toggleCoverScreenTriggers));
+                options.add(new MenuOption(getString(R.string.game_menu_edit_cover_triggers), true, game::editCoverScreenTriggers));
             }
         }
         options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_keyboard_model), true, game::toggleFullKeyboard));

@@ -34,7 +34,7 @@ jobs:
         run: >
           ./gradlew --continue -PathenaBuild=${{ github.run_number }}
           assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest
-          --tests '*CoverTriggerMapperTest' --tests '*AppUpdaterTest'
+          --tests '*.cover.*' --tests '*AppUpdaterTest'
       - uses: actions/upload-artifact@v4
         with:
           name: athena-arm64
