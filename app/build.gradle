@@ -135,14 +135,14 @@ android {
             //
             // TL;DR: Leave the following line alone!
             // This fork uses its own ID, so that it installs next to the original Artemis
-            applicationIdSuffix ".noir.cover"
-            resValue "string", "app_label", "Artemis Cover"
+            applicationIdSuffix ".athena"
+            resValue "string", "app_label", "Athena"
 
             // Personal sideloaded build, so there is no private release key
             signingConfig signingConfigs.debug
 
-            resValue "string", "app_label_root", "Artemis (Root)"
-            resValue "string", "app_label_game", "Artemis (Game)"
+            resValue "string", "app_label_root", "Athena (Root)"
+            resValue "string", "app_label_game", "Athena (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

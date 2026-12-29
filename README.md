@@ -1,6 +1,6 @@
-# Artemis Android
+# Athena
 
-> **This fork adds cover screen triggers.** On a book-style foldable (made for the Galaxy Z Fold 7, Android 14+), the cover screen can be turned on while the phone is unfolded and used as LB, RB, LT and RT for the on-screen gamepad. Turn it on under Settings > On-screen controls, or from the in-stream menu under Advanced. Everything else is unchanged from [Artemis](https://github.com/ClassicOldSong/moonlight-android). It installs as "Artemis Cover", next to the original app.
+> **Athena is a fork of Artemis Android that adds cover screen triggers.** On a book-style foldable (made for the Galaxy Z Fold 7, Android 14+), the cover screen can be turned on while the phone is unfolded and used as LB, RB, LT and RT for the on-screen gamepad. Turn it on under Settings > On-screen controls, or from the in-stream menu under Advanced. Everything else is unchanged from [Artemis](https://github.com/ClassicOldSong/moonlight-android). It installs next to the original app. The rest of this page is the original Artemis README.
 
 Previously named Moonlight Noir
 
