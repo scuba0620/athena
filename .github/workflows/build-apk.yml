@@ -1,0 +1,30 @@
+name: Build APK
+
+on:
+  push:
+    branches: [moonlight-noir, cover-screen-triggers]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Test the cover screen button mapping
+        run: ./gradlew testNonRoot_gameReleaseUnitTest --tests '*CoverTriggerMapperTest'
+      - name: Build
+        run: ./gradlew assembleNonRoot_gameRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artemis-cover-arm64
+          path: app/build/outputs/apk/nonRoot_game/release/*arm64-v8a*.apk
+          if-no-files-found: error

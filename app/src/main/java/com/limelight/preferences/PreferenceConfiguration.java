@@ -253,6 +253,9 @@ public class PreferenceConfiguration {
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
     public boolean onscreenController;
     public boolean hideOSCWhenHasGamepad;
+    public boolean coverScreenTriggers;
+    public boolean coverTriggersSwapShoulders;
+    public boolean coverTriggersSwapSides;
     public boolean enableBatteryReport;
     public boolean forceQwerty;
     public boolean backAsMeta;
@@ -932,6 +935,9 @@ private static int getFramePacingValue(Context context) {
         config.mouseNavButtons = prefs.getBoolean(MOUSE_NAV_BUTTONS_STRING, DEFAULT_MOUSE_NAV_BUTTONS);
         config.rememberMouseMode = prefs.getBoolean(REMEMBER_MOUSE_MODE_PREF_STRING, DEFAULT_REMEMBER_MOUSE_MODE);
         config.unlockFps = prefs.getBoolean(UNLOCK_FPS_STRING, DEFAULT_UNLOCK_FPS);
+        config.coverScreenTriggers = prefs.getBoolean("checkbox_cover_screen_triggers", false);
+        config.coverTriggersSwapShoulders = prefs.getBoolean("checkbox_cover_triggers_swap_shoulders", false);
+        config.coverTriggersSwapSides = prefs.getBoolean("checkbox_cover_triggers_swap_sides", false);
         config.vibrateOsc = prefs.getBoolean(VIBRATE_OSC_PREF_STRING, DEFAULT_VIBRATE_OSC);
         config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);
         config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING, DEFAULT_VIBRATE_FALLBACK_STRENGTH);

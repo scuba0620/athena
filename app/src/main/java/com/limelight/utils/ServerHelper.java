@@ -16,6 +16,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.ShortcutTrampoline;
 import com.limelight.binding.PlatformBinding;
+import com.limelight.binding.input.virtual_controller.cover.CoverScreenTriggers;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.HostHttpResponseException;
@@ -78,7 +79,8 @@ public class ServerHelper {
         int secondaryDisplayId = -1;
         for (Display displayVariant : displays) {
             LimeLog.info(displayVariant.toString());
-            if (displayVariant.getDisplayId() != mainDisplayId) {
+            if (displayVariant.getDisplayId() != mainDisplayId &&
+                    !CoverScreenTriggers.isCoverDisplay(displayVariant.getDisplayId())) {
                 secondaryDisplayId = displayVariant.getDisplayId();
                 break;
             }

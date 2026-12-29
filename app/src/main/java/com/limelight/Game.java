@@ -22,6 +22,7 @@ import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
+import com.limelight.binding.input.virtual_controller.cover.CoverScreenTriggers;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
@@ -171,6 +172,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
+    private CoverScreenTriggers coverScreenTriggers;
+    private boolean resumed;
 
     private KeyBoardController keyBoardController;
 
@@ -1102,6 +1105,37 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         virtualController = new VirtualController(controllerHandler, (FrameLayout)rootView, this);
         virtualController.refreshLayout();
         virtualController.show();
+        updateCoverScreenTriggers();
+    }
+
+    /** Uses the cover screen as bumpers and triggers for as long as the on-screen gamepad is up. */
+    private void updateCoverScreenTriggers() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return;
+        }
+
+        boolean wanted = prefConfig.coverScreenTriggers && resumed && !onExternelDisplay &&
+                !isInPictureInPictureMode() &&
+                virtualController != null && virtualController.isShown();
+
+        if (coverScreenTriggers == null) {
+            if (!wanted) {
+                return;
+            }
+            coverScreenTriggers = new CoverScreenTriggers(this,
+                    prefConfig.coverTriggersSwapShoulders, prefConfig.coverTriggersSwapSides,
+                    buttons -> virtualController.setCoverButtons(buttons));
+        }
+        coverScreenTriggers.setWanted(wanted);
+    }
+
+    public void toggleCoverScreenTriggers() {
+        prefConfig.coverScreenTriggers = !prefConfig.coverScreenTriggers;
+        if (prefConfig.coverScreenTriggers && (virtualController == null || !virtualController.isShown())) {
+            // The cover screen only works as part of the on-screen gamepad
+            toggleVirtualController();
+        }
+        updateCoverScreenTriggers();
     }
 
     private void initkeyBoardLayoutController(){
@@ -1139,6 +1173,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return;
         }
         prefConfig.onscreenController= virtualController.switchShowHide() != 0;
+        updateCoverScreenTriggers();
     }
 
     private void setPreferredOrientationForActivity() {
@@ -1282,6 +1317,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 UiHelper.notifyStreamExitingPiP(this);
             }
         }
+
+        updateCoverScreenTriggers();
     }
 
     @TargetApi(Build.VERSION_CODES.O)
@@ -1705,6 +1742,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         instance = null;
         timerHandler.removeCallbacksAndMessages(null);
 
+        if (coverScreenTriggers != null) {
+            coverScreenTriggers.destroy();
+        }
+
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
         if (controllerHandler != null) {
@@ -1743,7 +1784,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        updateCoverScreenTriggers();
+    }
+
+    @Override
     protected void onPause() {
+        // Turn the cover screen off and let go of its buttons while we can still send input
+        resumed = false;
+        updateCoverScreenTriggers();
+
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {

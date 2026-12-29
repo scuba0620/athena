@@ -686,6 +686,27 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_show_onscreen_controls"
+            android:key="checkbox_cover_screen_triggers"
+            android:summary="@string/summary_cover_screen_triggers"
+            android:title="@string/title_cover_screen_triggers"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_cover_screen_triggers"
+            android:key="checkbox_cover_triggers_swap_shoulders"
+            android:summary="@string/summary_cover_triggers_swap_shoulders"
+            android:title="@string/title_cover_triggers_swap_shoulders"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_cover_screen_triggers"
+            android:key="checkbox_cover_triggers_swap_sides"
+            android:summary="@string/summary_cover_triggers_swap_sides"
+            android:title="@string/title_cover_triggers_swap_sides"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_show_onscreen_controls"
             android:key="checkbox_only_show_L3R3"
             android:summary="@string/summary_only_l3r3"
             android:title="@string/title_only_l3r3"

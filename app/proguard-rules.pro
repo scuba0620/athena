@@ -46,3 +46,7 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
+
+# Jetpack WindowManager - provided by the device
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**

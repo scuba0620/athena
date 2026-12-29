@@ -20,6 +20,8 @@ import android.widget.Toast;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.input.ControllerHandler;
+import com.limelight.binding.input.virtual_controller.cover.CoverTriggerMapper;
+import com.limelight.nvstream.input.ControllerPacket;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.ArrayList;
@@ -61,6 +63,10 @@ public class VirtualController {
 
     ControllerMode currentMode = ControllerMode.Active;
     ControllerInputContext inputContext = new ControllerInputContext();
+
+    // Held on the cover screen. Kept apart from inputContext so that releasing an on-screen button
+    // doesn't release the same button on the cover, and vice versa.
+    private int coverButtons = CoverTriggerMapper.NONE;
 
     private Button buttonConfigure = null;
 
@@ -139,8 +145,20 @@ public class VirtualController {
         buttonConfigure.setVisibility(View.VISIBLE);
     }
 
+    public boolean isShown() {
+        return buttonConfigure.getVisibility() == View.VISIBLE;
+    }
+
+    /** @param buttons CoverTriggerMapper flags for everything held on the cover screen */
+    public void setCoverButtons(int buttons) {
+        if (coverButtons != buttons) {
+            coverButtons = buttons;
+            sendControllerInputContext();
+        }
+    }
+
     public int switchShowHide() {
-        if (buttonConfigure.getVisibility() == View.VISIBLE) {
+        if (isShown()) {
             hide();
             return 0;
         } else {
@@ -229,14 +247,22 @@ public class VirtualController {
         _DBG("RIGHT STICK X: " + inputContext.rightStickX + " Y: " + inputContext.rightStickY);
 
         if (controllerHandler != null) {
+            int inputMap = inputContext.inputMap;
+            if ((coverButtons & CoverTriggerMapper.LB) != 0) {
+                inputMap |= ControllerPacket.LB_FLAG;
+            }
+            if ((coverButtons & CoverTriggerMapper.RB) != 0) {
+                inputMap |= ControllerPacket.RB_FLAG;
+            }
+
             controllerHandler.reportOscState(
-                    inputContext.inputMap,
+                    inputMap,
                     inputContext.leftStickX,
                     inputContext.leftStickY,
                     inputContext.rightStickX,
                     inputContext.rightStickY,
-                    inputContext.leftTrigger,
-                    inputContext.rightTrigger
+                    (coverButtons & CoverTriggerMapper.LT) != 0 ? (byte) 0xFF : inputContext.leftTrigger,
+                    (coverButtons & CoverTriggerMapper.RT) != 0 ? (byte) 0xFF : inputContext.rightTrigger
             );
         }
     }
