@@ -54,7 +54,7 @@ import java.util.List;
 /** Opens every redesigned screen, folded and unfolded, and saves a picture of each. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 34, qualifiers = DesignPreviewTest.UNFOLDED, shadows = {
+@Config(sdk = 35, qualifiers = DesignPreviewTest.UNFOLDED, shadows = {
         com.limelight.shadows.ShadowMoonBridge.class, com.limelight.shadows.ShadowGameManager.class})
 public class DesignPreviewTest {
     static final String UNFOLDED = "w832dp-h750dp-land-xhdpi";
@@ -124,8 +124,6 @@ public class DesignPreviewTest {
         adapter.addComputer(computer("Workshop", ComputerDetails.State.ONLINE, PairingManager.PairState.NOT_PAIRED, 0));
         adapter.notifyDataSetChanged();
         activity.findViewById(R.id.no_pc_found_layout).setVisibility(View.INVISIBLE);
-        // Robolectric has no shader effects for live content, so the bar only bends the backdrop here
-        Glass.apply(activity.findViewById(R.id.navBar), GlassStyle.BAR, 36);
         save(activity.getWindow().getDecorView(), name);
     }
 
@@ -196,8 +194,7 @@ public class DesignPreviewTest {
                 return item;
             }
         });
-        // Robolectric has no shader effects for live content, so the bar only bends the backdrop here
-        Glass.apply(activity.findViewById(R.id.topBar), GlassStyle.BAR, 34);
+        Glass.applyFloating(activity.findViewById(R.id.topBar), GlassStyle.BAR, 34, container);
         idle();
         grid.scrollListBy(110);
         save(activity.getWindow().getDecorView(), "library");
