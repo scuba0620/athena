@@ -156,7 +156,7 @@ public class GameMenuView extends FrameLayout {
         // Taps between the options must not close the menu
         panel.setClickable(true);
         panel.setFocusable(false);
-        glass(panel, GlassStyle.PANEL, 36);
+        glass(panel, GlassStyle.MENU_PANEL, 36);
 
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -173,7 +173,7 @@ public class GameMenuView extends FrameLayout {
         close.setContentDescription(activity.getString(R.string.menu_close));
         close.setFocusable(true);
         close.setOnClickListener(v -> menu.hideMenu());
-        glass(close, GlassStyle.BAR, Glass.CAPSULE);
+        glass(close, GlassStyle.MENU_ITEM, Glass.CAPSULE);
         Glass.makeSpringy(close, 1.12f);
         header.addView(close, new LinearLayout.LayoutParams(px(50), px(50)));
         panel.addView(header);
@@ -239,13 +239,13 @@ public class GameMenuView extends FrameLayout {
             tab.setGravity(Gravity.CENTER_VERTICAL);
             tab.setPadding(px(18), 0, px(18), 0);
             tab.setFocusable(true);
-            GlassDrawable glass = glass(tab, GlassStyle.CARD, Glass.CAPSULE);
+            GlassDrawable glass = glass(tab, GlassStyle.MENU_ITEM, Glass.CAPSULE);
             Glass.makeSpringy(tab, 1.03f);
             Runnable update = () -> {
                 boolean selected = menu.getPage() == page;
                 tab.setSelected(selected);
-                tab.setTextColor(selected ? Glass.TEXT : Glass.TEXT_DIM);
-                Glass.setStyle(glass, selected ? GlassStyle.ACCENT : GlassStyle.CARD);
+                tab.setTextColor(Glass.TEXT);
+                Glass.setStyle(glass, selected ? GlassStyle.ACCENT : GlassStyle.MENU_ITEM);
             };
             update.run();
             tab.setTag(update);
@@ -348,7 +348,7 @@ public class GameMenuView extends FrameLayout {
         tile.setMinimumHeight(px(62));
         tile.setPadding(px(18), px(10), px(14), px(10));
         tile.setFocusable(true);
-        GlassDrawable glass = glass(tile, GlassStyle.CARD, 22);
+        GlassDrawable glass = glass(tile, GlassStyle.MENU_ITEM, 22);
         Glass.makeSpringy(tile, 1.03f);
 
         TextView label = new TextView(activity);
@@ -365,7 +365,7 @@ public class GameMenuView extends FrameLayout {
             tile.addView(indicator, params);
             refreshers.add(() -> indicator.setOn(option.isOn()));
         } else if (isChoice) {
-            Runnable update = () -> Glass.setStyle(glass, option.isOn() ? GlassStyle.ACCENT : GlassStyle.CARD);
+            Runnable update = () -> Glass.setStyle(glass, option.isOn() ? GlassStyle.ACCENT : GlassStyle.MENU_ITEM);
             update.run();
             refreshers.add(update);
         }

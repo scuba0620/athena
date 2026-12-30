@@ -126,7 +126,7 @@ public final class StreamBackdrop implements GlassBackdrop {
 
         int[] pixels = new int[w * h];
         out.getPixels(pixels, 0, w, 0, 0, w, h);
-        BoxBlur.blur(pixels, w, h, 1);
+        BoxBlur.blur(pixels, w, h, 2);
         out.setPixels(pixels, 0, w, 0, 0, w, h);
         return out;
     }
