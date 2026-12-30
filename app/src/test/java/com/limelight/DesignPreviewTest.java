@@ -54,7 +54,8 @@ import java.util.List;
 /** Opens every redesigned screen, folded and unfolded, and saves a picture of each. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = 34, qualifiers = DesignPreviewTest.UNFOLDED)
+@Config(sdk = 34, qualifiers = DesignPreviewTest.UNFOLDED, shadows = {
+        com.limelight.shadows.ShadowMoonBridge.class, com.limelight.shadows.ShadowGameManager.class})
 public class DesignPreviewTest {
     static final String UNFOLDED = "w832dp-h750dp-land-xhdpi";
     static final String FOLDED = "w411dp-h914dp-port-xhdpi";

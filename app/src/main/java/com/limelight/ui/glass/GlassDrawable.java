@@ -16,10 +16,15 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
+
+import com.limelight.LimeLog;
 
 /** A view background made of glass. Use {@link Glass} to put it on a view. */
 public class GlassDrawable extends Drawable {
     private static final int FOCUS_COLOR = 0xFFFF5C7A;
+
+    private static boolean shaderFailed;
 
     private final Context context;
     private final float dp;
@@ -78,10 +83,7 @@ public class GlassDrawable extends Drawable {
 
         boolean drawn = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && canvas.isHardwareAccelerated() &&
-                getCallback() instanceof View) {
-            if (renderer == null) {
-                renderer = new GlassRenderer();
-            }
+                getCallback() instanceof View && prepareRenderer()) {
             View view = (View) getCallback();
             renderer.setShape(width, height, getRadius(), style, dp);
             renderer.setLighting(GlassLight.INSTANCE.getX(), GlassLight.INSTANCE.getY(), touchX, touchY, glow);
@@ -104,6 +106,20 @@ public class GlassDrawable extends Drawable {
             rect.set(1.25f * dp, 1.25f * dp, width - 1.25f * dp, height - 1.25f * dp);
             canvas.drawRoundRect(rect, getRadius(), getRadius(), paint);
         }
+    }
+
+    /** @return false if this device can't run the shader */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private boolean prepareRenderer() {
+        if (renderer == null && !shaderFailed) {
+            try {
+                renderer = new GlassRenderer();
+            } catch (RuntimeException e) {
+                shaderFailed = true;
+                LimeLog.warning("Glass falls back to its plain look: " + e.getMessage());
+            }
+        }
+        return renderer != null;
     }
 
     /** Smoked glass without the bending, for Android 12 and older. */
