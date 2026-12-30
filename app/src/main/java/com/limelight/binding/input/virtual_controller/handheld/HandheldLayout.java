@@ -17,6 +17,8 @@ public final class HandheldLayout {
     public static final int L3 = 14, R3 = 15, GUIDE = 16, TOUCHPAD = 65;
     /** The button that opens the layout editor. Not a gamepad element. */
     public static final int SETTINGS = -1;
+    /** The button that swaps the gamepad for a keyboard. */
+    public static final int KEYBOARD = -2;
 
     public static final int LEFT = 0, TOP = 1, RIGHT = 2, BOTTOM = 3;
 
@@ -92,7 +94,8 @@ public final class HandheldLayout {
         center(BACK, -150, 335 + row, 140, 80);
         center(START, 150, 335 + row, 140, 80);
         center(GUIDE, 0, 335 + row, 104, 104);
-        center(SETTINGS, 0, 610 + row, 80, 80);
+        center(KEYBOARD, -70, 610 + row, 130, 90);
+        center(SETTINGS, 75, 610 + row, 80, 80);
         if (shoulders) {
             left(LT, 160, 60, 220, 84);
             left(LB, 400, 60, 220, 84);

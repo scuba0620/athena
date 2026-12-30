@@ -5,6 +5,7 @@
 package com.limelight.binding.input.virtual_controller;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -72,6 +73,11 @@ public class VirtualController {
 
     private HandheldLayout handheldLayout;
     private HandheldSkin handheldSkin;
+
+    // The keyboard has taken the place of the controls. They still count as shown.
+    private boolean keyboardShown;
+    private View buttonKeyboard;
+    private Runnable keyboardListener;
 
     private Button buttonConfigure = null;
 
@@ -142,16 +148,43 @@ public class VirtualController {
         }
 
         buttonConfigure.setVisibility(View.GONE);
+        if (buttonKeyboard != null) {
+            buttonKeyboard.setVisibility(View.GONE);
+        }
     }
 
     public void show() {
         showEnabledElements();
 
-        buttonConfigure.setVisibility(View.VISIBLE);
+        buttonConfigure.setVisibility(keyboardShown ? View.INVISIBLE : View.VISIBLE);
+        if (buttonKeyboard != null) {
+            buttonKeyboard.setVisibility(keyboardShown ? View.INVISIBLE : View.VISIBLE);
+        }
     }
 
     public boolean isShown() {
-        return buttonConfigure.getVisibility() == View.VISIBLE;
+        return buttonConfigure.getVisibility() != View.GONE;
+    }
+
+    /** @param listener called when the player wants the keyboard instead of the controls */
+    public void setKeyboardListener(Runnable listener) {
+        keyboardListener = listener;
+    }
+
+    /** Makes room for the keyboard, or brings the controls back. */
+    public void setKeyboardShown(boolean keyboardShown) {
+        if (this.keyboardShown == keyboardShown) {
+            return;
+        }
+        this.keyboardShown = keyboardShown;
+
+        // Whatever is held can't be let go of anymore once it's hidden
+        inputContext = new ControllerInputContext();
+        coverButtons = CoverTriggerMapper.NONE;
+        sendAndRetransmit();
+        if (isShown()) {
+            show();
+        }
     }
 
     /** @param buttons CoverTriggerMapper flags for everything held on the cover screen */
@@ -181,7 +214,7 @@ public class VirtualController {
 
     public void showEnabledElements(){
         for(VirtualControllerElement element: elements){
-            element.setVisibility( element.enabled ? View.VISIBLE : View.GONE );
+            element.setVisibility(element.enabled && !keyboardShown ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -192,6 +225,41 @@ public class VirtualController {
         elements.clear();
 
         frame_layout.removeView(buttonConfigure);
+        if (buttonKeyboard != null) {
+            frame_layout.removeView(buttonKeyboard);
+            buttonKeyboard = null;
+        }
+    }
+
+    /** Only the handheld layout has a place for the keyboard, and so for this button. */
+    private void addKeyboardButton() {
+        HandheldSkin skin = handheldSkin;
+        buttonKeyboard = new View(context) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                skin.drawButton(canvas, HandheldLayout.KEYBOARD, "", isPressed(), getWidth(), getHeight());
+            }
+
+            @Override
+            protected void drawableStateChanged() {
+                super.drawableStateChanged();
+                invalidate();
+            }
+        };
+        buttonKeyboard.setContentDescription(context.getString(R.string.menu_handheld_keyboard));
+        buttonKeyboard.setOnClickListener(v -> {
+            if (currentMode == ControllerMode.Active && keyboardListener != null) {
+                keyboardListener.run();
+            }
+        });
+
+        float[] rect = handheldLayout.getElement(HandheldLayout.KEYBOARD);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                (int) (rect[HandheldLayout.RIGHT] - rect[HandheldLayout.LEFT]),
+                (int) (rect[HandheldLayout.BOTTOM] - rect[HandheldLayout.TOP]));
+        params.leftMargin = (int) rect[HandheldLayout.LEFT];
+        params.topMargin = (int) rect[HandheldLayout.TOP];
+        frame_layout.addView(buttonKeyboard, params);
     }
 
     public void setOpacity(int opacity) {
@@ -238,6 +306,9 @@ public class VirtualController {
             buttonConfigure.setAlpha(0.5f);
         }
         frame_layout.addView(buttonConfigure, params);
+        if (handheldLayout != null) {
+            addKeyboardButton();
+        }
 
         // Start with the default layout
         VirtualControllerConfigurationLoader.createDefaultLayout(this, context);
@@ -263,7 +334,7 @@ public class VirtualController {
 
         refreshLayout();
         if (shown) {
-            showEnabledElements();
+            show();
         } else {
             hide();
         }

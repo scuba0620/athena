@@ -218,6 +218,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
         if (!game.isOnExternalDisplay()) {
             options.add(toggle(R.string.menu_gamepad, game::isVirtualControllerShown, game::toggleVirtualController));
             options.add(toggle(R.string.menu_handheld, game::isHandheldLayoutOn, game::toggleHandheldLayout));
+            if (game.isHandheldLayoutOn()) {
+                options.add(toggle(R.string.menu_handheld_keyboard, game::isHandheldKeyboardShown, game::toggleHandheldKeyboard));
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 options.add(toggle(R.string.menu_cover, game::isCoverScreenOn, game::toggleCoverScreenTriggers));
                 options.add(toggle(R.string.menu_cover_slide_only, game::isCoverSlideOnly, game::toggleCoverSlideOnly));

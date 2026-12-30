@@ -68,6 +68,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private WindowAreaSessionPresenter session;
 
     private boolean wanted;
+    private boolean paused;
     private boolean starting;
     private boolean closing;
     // Set when a session ended without us asking. Cleared once the area has been away (such as
@@ -126,6 +127,14 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         this.slideTriggers = slideTriggers;
         if (view != null) {
             view.setSlideTriggers(slideTriggers);
+        }
+    }
+
+    /** While it's paused, touching the cover screen does nothing. The editor still works. */
+    public void setPaused(boolean paused) {
+        if (this.paused != paused) {
+            this.paused = paused;
+            releaseButtons();
         }
     }
 
@@ -315,7 +324,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
 
     @Override
     public void onCoverButtonsChanged(int newButtons) {
-        if (!wanted) {
+        if (!wanted || (paused && editor == null)) {
             return;
         }
         haptics.onPressed(newButtons & ~buttons);

@@ -1130,7 +1130,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 return;
             }
             handheldMode = new HandheldMode(root, streamContainer,
-                    prefConfig.handheldSkin, prefConfig.handheldScreenSize);
+                    prefConfig.handheldSkin, prefConfig.handheldScreenSize, new HandheldMode.KeyboardListener() {
+                @Override
+                public void onKey(int code, boolean down, int modifiers) {
+                    if (conn != null) {
+                        conn.sendKeyboardInput((short) (0x8000 | code), down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
+                                (byte) modifiers, (byte) 0);
+                    }
+                }
+
+                @Override
+                public void onGamepadWanted() {
+                    toggleHandheldKeyboard();
+                }
+            });
+            virtualController.setKeyboardListener(this::toggleHandheldKeyboard);
         }
 
         boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
@@ -1140,6 +1154,28 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (changed) {
             virtualController.setHandheld(handheldMode.getLayout(), handheldMode.getSkin());
             virtualController.relayout();
+            onHandheldKeyboardChanged();
+        }
+    }
+
+    /** Turns the handheld layout's gamepad into a keyboard and back. */
+    public void toggleHandheldKeyboard() {
+        if (handheldMode != null && handheldMode.getLayout() != null) {
+            handheldMode.setKeyboard(!handheldMode.isKeyboardShown());
+            onHandheldKeyboardChanged();
+        }
+    }
+
+    public boolean isHandheldKeyboardShown() {
+        return handheldMode != null && handheldMode.isKeyboardShown();
+    }
+
+    private void onHandheldKeyboardChanged() {
+        boolean shown = isHandheldKeyboardShown();
+        virtualController.setKeyboardShown(shown);
+        // Fingers resting on the back must not press gamepad buttons while typing
+        if (coverScreenTriggers != null) {
+            coverScreenTriggers.setPaused(shown);
         }
     }
 
@@ -1173,6 +1209,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     prefConfig.coverTriggersHaptics, prefConfig.coverTriggersSlideOnly,
                     buttons -> virtualController.setCoverButtons(buttons));
         }
+        coverScreenTriggers.setPaused(isHandheldKeyboardShown());
         coverScreenTriggers.setWanted(wanted);
     }
 

@@ -107,7 +107,7 @@ public final class HandheldSkin {
     }
 
     /** The body and screen frame, with a hole where the stream shows through. */
-    void drawShell(Canvas canvas, HandheldLayout layout) {
+    void drawShell(Canvas canvas, HandheldLayout layout, boolean speaker) {
         float[] screen = layout.screen;
         float[] bezel = layout.bezel;
         float unit = layout.width / 2184f;
@@ -140,6 +140,10 @@ public final class HandheldSkin {
         // Shadow that the frame casts on the deck
         canvas.drawRect(0, bezel[3], layout.width, bezel[3] + 26 * unit,
                 vertical(bezel[3], bezel[3] + 26 * unit, alpha(BLACK, 0.22f), alpha(BLACK, 0)));
+
+        if (!speaker) {
+            return;
+        }
 
         // Speaker
         float[] grille = layout.grille;
@@ -230,6 +234,13 @@ public final class HandheldSkin {
                 paint.setStrokeCap(Paint.Cap.BUTT);
                 break;
             }
+            case HandheldLayout.KEYBOARD: {
+                float unit = Math.min(w / 130, h / 90);
+                key(canvas, w / 2 - 55 * unit, h / 2 - 34 * unit, w / 2 + 55 * unit, h / 2 + 34 * unit,
+                        34 * unit, pressed, unit);
+                keyboardGlyph(canvas, w / 2, h / 2, unit, labelColor);
+                break;
+            }
             case HandheldLayout.TOUCHPAD: {
                 float unit = Math.min(w / 470, h / 200);
                 key(canvas, 8 * unit, 8 * unit, w - 8 * unit, h - 8 * unit, 26 * unit, pressed, unit);
@@ -243,6 +254,54 @@ public final class HandheldSkin {
                 text(canvas, label, w / 2, h / 2, 34 * unit, labelColor);
                 break;
             }
+        }
+    }
+
+    private void keyboardGlyph(Canvas canvas, float x, float y, float unit, int color) {
+        rect(x - 25 * unit, y - 16 * unit, x + 25 * unit, y + 16 * unit);
+        canvas.drawRoundRect(rect, 5 * unit, 5 * unit, stroke(color, 3.5f * unit));
+        fill(color);
+        for (int i = 0; i < 8; i++) {
+            canvas.drawCircle(x + (i % 4 - 1.5f) * 10 * unit, y + (i / 4 * 8 - 7) * unit, 2.2f * unit, paint);
+        }
+        rect(x - 10 * unit, y + 7 * unit, x + 10 * unit, y + 10.5f * unit);
+        canvas.drawRoundRect(rect, 1.7f * unit, 1.7f * unit, paint);
+    }
+
+    private void gamepadGlyph(Canvas canvas, float x, float y, float unit, int color) {
+        rect(x - 27 * unit, y - 16 * unit, x + 27 * unit, y + 16 * unit);
+        canvas.drawRoundRect(rect, 16 * unit, 16 * unit, stroke(color, 3.5f * unit));
+        canvas.drawLine(x - 19 * unit, y, x - 7 * unit, y, stroke(color, 3.5f * unit));
+        canvas.drawLine(x - 13 * unit, y - 6 * unit, x - 13 * unit, y + 6 * unit, paint);
+        fill(color);
+        canvas.drawCircle(x + 9 * unit, y + 4 * unit, 3 * unit, paint);
+        canvas.drawCircle(x + 17 * unit, y - 4 * unit, 3 * unit, paint);
+    }
+
+    /** A key of the keyboard that takes the place of the gamepad's controls. */
+    void drawKey(Canvas canvas, HandheldKeys.Key key, float left, float top, float right, float bottom,
+                 boolean pressed, float unit) {
+        float gap = 7 * unit;
+        left += gap;
+        top += gap;
+        right -= gap;
+        bottom -= gap;
+        float radius = 15 * unit;
+        key(canvas, left, top, right, bottom, radius, pressed, unit * 0.6f);
+        if (!key.types && !pressed) {
+            canvas.drawRoundRect(rect(left, top, right, bottom), radius, radius, fill(alpha(BLACK, 0.28f)));
+        }
+
+        float x = (left + right) / 2, y = (top + bottom) / 2;
+        int color = pressed ? WHITE : key.types ? onControl : alpha(onControl, 0.82f);
+        if (key.code == HandheldKeys.GAMEPAD) {
+            gamepadGlyph(canvas, x, y, unit, pressed ? WHITE : accent);
+        } else if (key.shifted != null) {
+            // As on a real keycap, with the Shift character above
+            text(canvas, key.shifted, x, y - 19 * unit, 27 * unit, alpha(color, 0.6f));
+            text(canvas, key.label, x, y + 17 * unit, 36 * unit, color);
+        } else {
+            text(canvas, key.label, x, y, (key.label.length() == 1 ? 42 : key.label.length() > 3 ? 25 : 28) * unit, color);
         }
     }
 

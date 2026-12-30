@@ -16,16 +16,27 @@ public class HandheldMode {
     private final StreamContainer stream;
     private final HandheldSkin skin;
     private final String size;
+    private final KeyboardListener keyboardListener;
+
+    public interface KeyboardListener {
+        /** @param modifiers KeyboardPacket.MODIFIER_* flags */
+        void onKey(int code, boolean down, int modifiers);
+
+        void onGamepadWanted();
+    }
 
     private FrameLayout.LayoutParams normalParams;
     private ShellView shell;
+    private HandheldKeyboardView keyboard;
     private HandheldLayout layout;
 
-    public HandheldMode(FrameLayout root, StreamContainer stream, String skin, String size) {
+    public HandheldMode(FrameLayout root, StreamContainer stream, String skin, String size,
+                        KeyboardListener keyboardListener) {
         this.root = root;
         this.stream = stream;
         this.skin = HandheldSkin.create(skin);
         this.size = size;
+        this.keyboardListener = keyboardListener;
     }
 
     /**
@@ -43,6 +54,8 @@ public class HandheldMode {
             normalParams = (FrameLayout.LayoutParams) stream.getLayoutParams();
         }
         layout = newLayout;
+        boolean hadKeyboard = keyboard != null;
+        setKeyboard(false);
         if (shell != null) {
             root.removeView(shell);
             shell = null;
@@ -66,8 +79,38 @@ public class HandheldMode {
             shell = new ShellView(root.getContext(), layout, skin);
             root.addView(shell, root.indexOfChild(stream) + 1, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            setKeyboard(hadKeyboard);
         }
         return true;
+    }
+
+    /** Puts a keyboard on the deck, or takes it away again. Its place is free without a layout. */
+    public void setKeyboard(boolean shown) {
+        if (shown == (keyboard != null) || (shown && layout == null)) {
+            return;
+        }
+
+        if (!shown) {
+            root.removeView(keyboard);
+            keyboard = null;
+        } else {
+            int top = Math.round(layout.bezel[HandheldLayout.BOTTOM]);
+            keyboard = new HandheldKeyboardView(root.getContext(), skin, layout.scale,
+                    keyboardListener::onKey, keyboardListener::onGamepadWanted);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, layout.height - top, Gravity.TOP);
+            params.topMargin = top;
+            root.addView(keyboard, root.indexOfChild(shell) + 1, params);
+            keyboard.setAlpha(0);
+            keyboard.animate().alpha(1).setDuration(160).start();
+        }
+        if (shell != null) {
+            shell.setSpeaker(!shown);
+        }
+    }
+
+    public boolean isKeyboardShown() {
+        return keyboard != null;
     }
 
     /** @return null while the normal layout is in use */
@@ -83,6 +126,12 @@ public class HandheldMode {
     private static class ShellView extends View {
         private final HandheldLayout layout;
         private final HandheldSkin skin;
+        private boolean speaker = true;
+
+        void setSpeaker(boolean speaker) {
+            this.speaker = speaker;
+            invalidate();
+        }
 
         ShellView(Context context, HandheldLayout layout, HandheldSkin skin) {
             super(context);
@@ -92,7 +141,7 @@ public class HandheldMode {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            skin.drawShell(canvas, layout);
+            skin.drawShell(canvas, layout, speaker);
         }
 
         @SuppressLint("ClickableViewAccessibility")
