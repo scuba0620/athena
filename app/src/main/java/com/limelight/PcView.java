@@ -4,7 +4,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.UnknownHostException;
 
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.crypto.AndroidCryptoProvider;
 import com.limelight.computers.ComputerManagerListener;
@@ -25,6 +24,8 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.updates.AppUpdater;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.ui.glass.Glass;
+import com.limelight.ui.glass.GlassStyle;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
@@ -72,7 +73,7 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks {
-    private RelativeLayout noPcFoundLayout;
+    private View noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
@@ -155,10 +156,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
         // Setup the list view
-        ImageButton settingsButton = findViewById(R.id.settingsButton);
-        ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
-        ImageButton helpButton = findViewById(R.id.helpButton);
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
+        View settingsButton = findViewById(R.id.settingsButton);
+        View addComputerButton = findViewById(R.id.manuallyAddPc);
+        View helpButton = findViewById(R.id.helpButton);
+        View profilesButton = findViewById(R.id.profilesButton);
 
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -205,6 +206,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             noPcFoundLayout.setVisibility(View.INVISIBLE);
         }
         pcGridAdapter.notifyDataSetChanged();
+
+        // The bar floats over the list and bends the cards that scroll beneath it
+        Glass.applyFloating(findViewById(R.id.navBar), GlassStyle.BAR, 36, findViewById(R.id.pcContent));
     }
 
     @Override
@@ -280,6 +284,28 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 Service.BIND_AUTO_CREATE);
 
         pcGridAdapter = new PcGridAdapter(this, PreferenceConfiguration.readPreferences(this));
+        pcGridAdapter.setListener(new PcGridAdapter.Listener() {
+            @Override
+            public void onPrimaryAction(ComputerObject computer) {
+                if (computer.details.state == ComputerDetails.State.OFFLINE) {
+                    doWakeOnLan(computer.details);
+                } else if (computer.details.pairState != PairState.PAIRED) {
+                    doPair(computer.details, null, null);
+                } else {
+                    doAppList(computer.details, false, false);
+                }
+            }
+
+            @Override
+            public void onResume(ComputerObject computer) {
+                resume(computer);
+            }
+
+            @Override
+            public void onMore(View card) {
+                openContextMenu(card);
+            }
+        });
 
         initializeViews();
 
@@ -346,19 +372,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     private void refreshProfileButton() {
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
-        if (profilesButton == null) {
-            return;
-        }
-        String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        UiHelper.updateProfileLabel(this);
     }
 
     @Override
@@ -775,12 +789,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 return true;
 
             case RESUME_ID:
-                if (managerBinder == null) {
-                    Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
-                    return true;
-                }
-
-                ServerHelper.doStart(this, new NvApp("app", null, computer.details.runningGameId, false), computer.details, managerBinder, false);
+                resume(computer);
                 return true;
 
             case QUIT_ID:
@@ -822,6 +831,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             default:
                 return super.onContextItemSelected(item);
         }
+    }
+
+    private void resume(ComputerObject computer) {
+        if (managerBinder == null) {
+            Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        ServerHelper.doStart(this, new NvApp("app", null, computer.details.runningGameId, false), computer.details, managerBinder, false);
     }
 
     private void removeComputer(ComputerDetails details) {
@@ -910,7 +928,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 }
             }
         });
-        UiHelper.applyStatusBarPadding(listView);
+        // On narrow screens, the bar is at the bottom
+        boolean barAtBottom = getResources().getConfiguration().screenWidthDp < 600;
+        UiHelper.applyListPadding(listView, barAtBottom ? 108 : 20);
         registerForContextMenu(listView);
     }
 

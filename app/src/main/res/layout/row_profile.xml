@@ -3,8 +3,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="16dp"
-    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginBottom="10dp"
+    android:paddingStart="20dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="14dp"
     android:gravity="center_vertical">
 
     <LinearLayout
@@ -17,8 +20,8 @@
             android:id="@+id/profileName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textColor="@color/athena_text"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:singleLine="true"
             android:ellipsize="end" />
@@ -28,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#CCCCCC"
+            android:textColor="@color/athena_text_dim"
             android:textSize="12sp" />
 
     </LinearLayout>

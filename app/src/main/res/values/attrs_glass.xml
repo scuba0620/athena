@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="GlassLayout">
+        <attr name="glassStyle" format="enum">
+            <enum name="panel" value="0" />
+            <enum name="card" value="1" />
+            <enum name="bar" value="2" />
+            <enum name="accent" value="3" />
+        </attr>
+        <attr name="glassRadius" format="dimension" />
+    </declare-styleable>
+</resources>

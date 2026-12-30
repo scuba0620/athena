@@ -5,7 +5,6 @@ import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
 
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.grid.AppGridAdapter;
@@ -17,6 +16,8 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.ui.glass.Glass;
+import com.limelight.ui.glass.GlassStyle;
 import com.limelight.utils.CacheHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
@@ -313,6 +314,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         UiHelper.notifyNewRootView(this);
 
+        // The covers scroll beneath the bar, which bends them
+        Glass.applyFloating(findViewById(R.id.topBar), GlassStyle.BAR, 34, findViewById(R.id.appFragmentContainer));
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
+
         // Setup the profiles button
         findViewById(R.id.profilesButton)
             .setOnClickListener(v -> startActivity(new Intent(this, ProfilesActivity.class)));
@@ -398,19 +403,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         inForeground = true;
         startComputerUpdates();
 
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
-        if (profilesButton == null) {
-            return;
-        }
-        String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        UiHelper.updateProfileLabel(this);
     }
 
     @Override
@@ -770,7 +763,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
             }
         });
-        UiHelper.applyStatusBarPadding(listView);
+        UiHelper.applyListPadding(listView, 24);
         registerForContextMenu(listView);
         listView.requestFocus();
     }

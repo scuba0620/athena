@@ -17,6 +17,43 @@ import java.util.Collections;
 import java.util.Comparator;
 
 public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
+    public interface Listener {
+        void onPrimaryAction(PcView.ComputerObject computer);
+
+        void onResume(PcView.ComputerObject computer);
+
+        void onMore(View card);
+    }
+
+    private Listener listener;
+
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
+    private void populateActions(View card, PcView.ComputerObject computer) {
+        boolean online = computer.details.state == ComputerDetails.State.ONLINE;
+        boolean offline = computer.details.state == ComputerDetails.State.OFFLINE;
+        boolean paired = computer.details.pairState == PairingManager.PairState.PAIRED;
+        boolean running = online && paired && computer.details.runningGameId != 0;
+
+        TextView status = card.findViewById(R.id.pc_status);
+        status.setText(offline ? R.string.pc_status_offline : !online ? R.string.pc_status_checking :
+                !paired ? R.string.pc_status_unpaired : running ? R.string.pc_status_running : R.string.pc_status_ready);
+        status.setTextColor(context.getResources().getColor(
+                online ? R.color.athena_online : R.color.athena_text_dim));
+
+        View primary = card.findViewById(R.id.pc_primary);
+        primary.setVisibility(online || offline ? View.VISIBLE : View.INVISIBLE);
+        ((TextView) card.findViewById(R.id.pc_primary_text)).setText(offline ? R.string.pc_action_wake :
+                paired ? R.string.pc_action_open : R.string.pc_action_pair);
+        primary.setOnClickListener(v -> listener.onPrimaryAction(computer));
+
+        View resume = card.findViewById(R.id.pc_resume);
+        resume.setVisibility(running ? View.VISIBLE : View.GONE);
+        resume.setOnClickListener(v -> listener.onResume(computer));
+        card.findViewById(R.id.pc_more).setOnClickListener(v -> listener.onMore(card));
+    }
 
     public PcGridAdapter(Context context, PreferenceConfiguration prefs) {
         super(context, getLayoutIdForPreferences(prefs));
@@ -51,6 +88,8 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
 
     @Override
     public void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, PcView.ComputerObject obj) {
+        populateActions(parentView, obj);
+
         imgView.setImageResource(R.drawable.ic_computer);
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             imgView.setAlpha(1.0f);

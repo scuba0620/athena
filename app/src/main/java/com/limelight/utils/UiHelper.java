@@ -122,6 +122,31 @@ public class UiHelper {
         }
     }
 
+    /** Shows which profile is active on the profiles button. */
+    public static void updateProfileLabel(Activity activity) {
+        android.widget.TextView label = activity.findViewById(R.id.profilesLabel);
+        if (label != null) {
+            String name = com.limelight.profiles.ProfilesManager.getInstance().getActiveName();
+            label.setText(name.isEmpty() ? activity.getString(R.string.nav_profiles) : name);
+            label.setTextColor(activity.getResources().getColor(
+                    name.isEmpty() ? R.color.athena_text_dim : R.color.athena_accent));
+        }
+    }
+
+    /** Leaves room below a list for the system bar and for whatever floats over its end. */
+    public static void applyListPadding(View view, int extraDp) {
+        int extra = (int) dpToPx(view.getContext(), extraDp);
+        view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), extra);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            view.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                        extra + windowInsets.getTappableElementInsets().bottom);
+                return windowInsets;
+            });
+            view.requestApplyInsets();
+        }
+    }
+
     public static void notifyNewRootView(final Activity activity)
     {
         View rootView = activity.findViewById(android.R.id.content);

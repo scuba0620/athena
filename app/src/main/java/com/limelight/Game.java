@@ -175,6 +175,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private VirtualController virtualController;
     private CoverScreenTriggers coverScreenTriggers;
     private HandheldMode handheldMode;
+    private int mouseMode = -1;
     private boolean resumed;
 
     private KeyBoardController keyBoardController;
@@ -4219,7 +4220,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
      *
      * @param context The context to use to decide where to show the dialog.
      */
-    public void selectMouseMode(Context context){
+    public List<MouseModeOption> getMouseModeOptions() {
         String[] allModes = getResources().getStringArray(R.array.mouse_mode_names);
 
         Set<String> allowedLabels = new HashSet<>(Arrays.asList(
@@ -4229,42 +4230,69 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         ));
 
         List<MouseModeOption> options = new ArrayList<>();
-
         for (int i = 0; i < allModes.length; i++) {
             String label = allModes[i];
-            boolean isAllowed = !isOnExternalDisplay() || allowedLabels.contains(label);
-            if (isAllowed) {
+            if (!isOnExternalDisplay() || allowedLabels.contains(label)) {
                 options.add(new MouseModeOption(i, label));
             }
         }
+        return options;
+    }
 
-        options.add(new MouseModeOption(-1, getString(R.string.toggle_local_mouse_cursor)));
-
-        String[] labels = new String[options.size()];
-        for (int i = 0; i < options.size(); i++) {
-            labels[i] = options.get(i).label;
+    /** @param index a mouse mode, or -1 to show or hide the local cursor */
+    public void selectMouseMode(int index) {
+        if (index == -1) {
+            toggleMouseLocalCursor();
+            return;
         }
-        final MouseModeOption[] optionArray = options.toArray(new MouseModeOption[0]);
+        applyMouseMode(index);
+        if (prefConfig.rememberMouseMode) {
+            ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
+                    .edit()
+                    .putString("mouse_mode_list", String.valueOf(index))
+                    .apply();
+        }
+    }
 
-        new AlertDialog.Builder(context)
-                .setTitle(getString(R.string.game_menu_select_mouse_mode))
-                .setItems(labels, (dialog, which) -> {
-                    dialog.dismiss();
-                    MouseModeOption selected = optionArray[which];
-                    if (selected.index == -1) {
-                        toggleMouseLocalCursor();
-                    } else {
-                        applyMouseMode(selected.index);
-                        if (prefConfig.rememberMouseMode) {
-                            ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
-                                    .edit()
-                                    .putString("mouse_mode_list", String.valueOf(selected.index))
-                                    .apply();
-                        }
-                    }
-                })
-                .create()
-                .show();
+    public int getMouseMode() {
+        return mouseMode;
+    }
+
+    public boolean isLocalCursorShown() {
+        return cursorVisible;
+    }
+
+    public boolean isTouchSensitivityOn() {
+        return prefConfig.enableTouchSensitivity;
+    }
+
+    public boolean isHudShown() {
+        return prefConfig.enablePerfOverlay;
+    }
+
+    public boolean isFloatingButtonShown() {
+        return floatingMenuButton != null && floatingMenuButton.getVisibility() == View.VISIBLE;
+    }
+
+    public boolean isVirtualControllerShown() {
+        return virtualController != null && virtualController.isShown();
+    }
+
+    public boolean isHandheldLayoutOn() {
+        return handheldMode != null && handheldMode.getLayout() != null;
+    }
+
+    public boolean isCoverScreenOn() {
+        return prefConfig.coverScreenTriggers && isVirtualControllerShown();
+    }
+
+    public boolean isKeyboardControllerShown() {
+        return keyBoardController != null && keyBoardController.shown;
+    }
+
+    /** The surface that the video is shown on, or null before there is one. */
+    public SurfaceView getStreamSurfaceView() {
+        return streamContainer != null ? streamContainer.getSurfaceView() : null;
     }
 
     //本地鼠标光标切换
@@ -4282,6 +4310,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void applyMouseMode(int mode) {
+        mouseMode = mode;
         switch (mode) {
             case 0: // Multi-touch
                 prefConfig.enableMultiTouchScreen = true;

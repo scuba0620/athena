@@ -8,7 +8,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_margin="10dp"
-        app:cardCornerRadius="12dp"
+        android:foreground="@drawable/cover_rim"
+        app:cardBackgroundColor="#1C1522"
+        app:cardCornerRadius="20dp"
         app:cardElevation="8dp"
         app:cardMaxElevation="8dp">
 
@@ -38,6 +40,7 @@
                 android:layout_below="@id/grid_overlay"
                 android:layout_margin="5dp"
                 android:gravity="center|center_vertical"
+                android:textColor="@color/athena_text"
                 android:background="#00FFFFFF"
                 android:textAlignment="center"
                 android:textSize="18sp" />

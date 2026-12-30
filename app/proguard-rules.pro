@@ -50,3 +50,7 @@
 # Jetpack WindowManager - provided by the device
 -dontwarn androidx.window.extensions.**
 -dontwarn androidx.window.sidecar.**
+
+# Only named in XML
+-keep class com.limelight.ui.glass.GothicDrawable { *; }
+-keep class com.limelight.ui.glass.GlassLayout { *; }
