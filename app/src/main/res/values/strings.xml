@@ -280,6 +280,9 @@
     <string name="summary_cover_screen_triggers">On an unfolded foldable, turn on the cover screen and use it as LB, RB, LT and RT (Android 14 and later)</string>
     <string name="title_cover_triggers_slide_only">Cover screen: slide for triggers</string>
     <string name="summary_cover_triggers_slide_only">LT and RT only press when you slide onto them, so you can\'t set them off by accident. LB and RB still work with a tap.</string>
+    <string name="title_cover_triggers_gradual">Cover screen: gradual triggers</string>
+    <string name="summary_cover_triggers_gradual">LT and RT press harder the further you slide into them, for things like easing onto the throttle. When this is off, any touch is a full press.</string>
+    <string name="menu_cover_gradual">Triggers: gradual</string>
     <string name="menu_cover_slide_only">Triggers: slide only</string>
     <string name="title_cover_triggers_haptics">Cover screen: vibration</string>
     <string name="summary_cover_triggers_haptics">A short pulse for LB and RB, a longer one for LT and RT</string>

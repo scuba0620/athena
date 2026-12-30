@@ -70,6 +70,8 @@ public class VirtualController {
     // Held on the cover screen. Kept apart from inputContext so that releasing an on-screen button
     // doesn't release the same button on the cover, and vice versa.
     private int coverButtons = CoverTriggerMapper.NONE;
+    // 0-255
+    private int coverLeftTrigger, coverRightTrigger;
 
     private HandheldLayout handheldLayout;
     private HandheldSkin handheldSkin;
@@ -181,6 +183,7 @@ public class VirtualController {
         // Whatever is held can't be let go of anymore once it's hidden
         inputContext = new ControllerInputContext();
         coverButtons = CoverTriggerMapper.NONE;
+        coverLeftTrigger = coverRightTrigger = 0;
         sendAndRetransmit();
         if (isShown()) {
             show();
@@ -188,9 +191,12 @@ public class VirtualController {
     }
 
     /** @param buttons CoverTriggerMapper flags for everything held on the cover screen */
-    public void setCoverButtons(int buttons) {
-        if (coverButtons != buttons) {
+    /** @param leftTrigger and rightTrigger are how hard they are pressed, 0-255 */
+    public void setCoverButtons(int buttons, int leftTrigger, int rightTrigger) {
+        if (coverButtons != buttons || coverLeftTrigger != leftTrigger || coverRightTrigger != rightTrigger) {
             coverButtons = buttons;
+            coverLeftTrigger = leftTrigger;
+            coverRightTrigger = rightTrigger;
             // The cover screen does its own vibration
             sendAndRetransmit();
         }
@@ -379,8 +385,8 @@ public class VirtualController {
                     inputContext.leftStickY,
                     inputContext.rightStickX,
                     inputContext.rightStickY,
-                    (coverButtons & CoverTriggerMapper.LT) != 0 ? (byte) 0xFF : inputContext.leftTrigger,
-                    (coverButtons & CoverTriggerMapper.RT) != 0 ? (byte) 0xFF : inputContext.rightTrigger
+                    (byte) Math.max(coverLeftTrigger, inputContext.leftTrigger & 0xFF),
+                    (byte) Math.max(coverRightTrigger, inputContext.rightTrigger & 0xFF)
             );
         }
     }

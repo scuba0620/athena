@@ -37,8 +37,12 @@ import java.util.List;
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public class CoverScreenTriggers implements WindowAreaPresentationSessionCallback, CoverTriggerView.Host {
     public interface Listener {
-        /** @param buttons CoverTriggerMapper flags for everything that is currently held */
-        void onCoverButtonsChanged(int buttons);
+        /**
+         * @param buttons CoverTriggerMapper flags for everything that is currently held
+         * @param leftTrigger how hard LT is pressed, 0-255
+         * @param rightTrigger how hard RT is pressed, 0-255
+         */
+        void onCoverButtonsChanged(int buttons, int leftTrigger, int rightTrigger);
     }
 
     // The reported status flickers briefly when folding, unfolding and ending a session
@@ -53,6 +57,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private final Listener listener;
     private final CoverHaptics haptics;
     private boolean slideTriggers;
+    private boolean gradualTriggers;
     private final SharedPreferences layoutPrefs;
     private CoverLayout layout;
     private CoverLayout editingLayout;
@@ -78,10 +83,12 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private boolean shownTurnAround;
 
     public CoverScreenTriggers(Activity activity, boolean swapShoulders, boolean swapSides,
-                               String hapticStrength, boolean slideTriggers, Listener listener) {
+                               String hapticStrength, boolean slideTriggers, boolean gradualTriggers,
+                               Listener listener) {
         this.activity = activity;
         this.listener = listener;
         this.slideTriggers = slideTriggers;
+        this.gradualTriggers = gradualTriggers;
         haptics = new CoverHaptics(activity, hapticStrength);
 
         // Next to the on-screen button positions, so that resetting those resets this too
@@ -127,6 +134,14 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         this.slideTriggers = slideTriggers;
         if (view != null) {
             view.setSlideTriggers(slideTriggers);
+        }
+    }
+
+    /** @param gradualTriggers whether triggers press harder the further in the finger is */
+    public void setGradualTriggers(boolean gradualTriggers) {
+        this.gradualTriggers = gradualTriggers;
+        if (view != null) {
+            view.setGradualTriggers(gradualTriggers);
         }
     }
 
@@ -187,6 +202,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         editor = null;
         editingLayout = null;
         // A finger that is still down belongs to the editor, not to the game
+        haptics.reset();
         buttons = CoverTriggerMapper.NONE;
         if (view != null) {
             view.releaseAll();
@@ -265,7 +281,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         }
 
         view = new CoverTriggerView(newSession.getContext(), this,
-                editingLayout != null ? editingLayout : layout, slideTriggers);
+                editingLayout != null ? editingLayout : layout, slideTriggers, gradualTriggers);
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {
@@ -323,16 +339,16 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     }
 
     @Override
-    public void onCoverButtonsChanged(int newButtons) {
+    public void onCoverButtonsChanged(int newButtons, int leftTrigger, int rightTrigger) {
         if (!wanted || (paused && editor == null)) {
             return;
         }
-        haptics.onPressed(newButtons & ~buttons);
+        haptics.onChanged(newButtons & ~buttons, leftTrigger, rightTrigger);
         buttons = newButtons;
         if (editor != null) {
             editor.setPressedButtons(newButtons);
         } else {
-            listener.onCoverButtonsChanged(newButtons);
+            listener.onCoverButtonsChanged(newButtons, leftTrigger, rightTrigger);
         }
     }
 
@@ -353,7 +369,8 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
             editor.setPressedButtons(CoverTriggerMapper.NONE);
             editor.setFingers(new float[0]);
         }
-        listener.onCoverButtonsChanged(CoverTriggerMapper.NONE);
+        haptics.reset();
+        listener.onCoverButtonsChanged(CoverTriggerMapper.NONE, 0, 0);
     }
 
     private void showUnsupported() {

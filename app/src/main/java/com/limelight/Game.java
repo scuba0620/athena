@@ -1207,7 +1207,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             coverScreenTriggers = new CoverScreenTriggers(this,
                     prefConfig.coverTriggersSwapShoulders, prefConfig.coverTriggersSwapSides,
                     prefConfig.coverTriggersHaptics, prefConfig.coverTriggersSlideOnly,
-                    buttons -> virtualController.setCoverButtons(buttons));
+                    prefConfig.coverTriggersGradual, virtualController::setCoverButtons);
         }
         coverScreenTriggers.setPaused(isHandheldKeyboardShown());
         coverScreenTriggers.setWanted(wanted);
@@ -4321,6 +4321,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public boolean isCoverScreenOn() {
         return prefConfig.coverScreenTriggers && isVirtualControllerShown();
+    }
+
+    public boolean isCoverGradual() {
+        return prefConfig.coverTriggersGradual;
+    }
+
+    /** Remembered for the next stream too. */
+    public void toggleCoverGradual() {
+        prefConfig.coverTriggersGradual = !prefConfig.coverTriggersGradual;
+        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean("checkbox_cover_triggers_gradual", prefConfig.coverTriggersGradual)
+                .apply();
+        if (coverScreenTriggers != null) {
+            coverScreenTriggers.setGradualTriggers(prefConfig.coverTriggersGradual);
+        }
     }
 
     public boolean isCoverSlideOnly() {

@@ -722,6 +722,13 @@
             android:summary="@string/summary_cover_triggers_slide_only"
             android:title="@string/title_cover_triggers_slide_only"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_cover_screen_triggers"
+            android:key="checkbox_cover_triggers_gradual"
+            android:summary="@string/summary_cover_triggers_gradual"
+            android:title="@string/title_cover_triggers_gradual"
+            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="medium"
             android:dependency="checkbox_cover_screen_triggers"

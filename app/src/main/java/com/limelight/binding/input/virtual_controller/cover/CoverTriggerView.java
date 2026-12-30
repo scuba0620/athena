@@ -20,7 +20,11 @@ class CoverTriggerView extends View {
     interface Host {
         int getInnerRotation();
 
-        void onCoverButtonsChanged(int buttons);
+        /**
+         * @param leftTrigger how hard LT is pressed, 0-255
+         * @param rightTrigger how hard RT is pressed, 0-255
+         */
+        void onCoverButtonsChanged(int buttons, int leftTrigger, int rightTrigger);
 
         /** @param fingers x and y of each finger, as the player sees them */
         void onCoverFingersMoved(float[] fingers);
@@ -36,17 +40,24 @@ class CoverTriggerView extends View {
 
     private final CoverTouchTracker tracker = new CoverTouchTracker();
     private int buttons = CoverTriggerMapper.NONE;
+    private int leftTrigger, rightTrigger;
 
-    CoverTriggerView(Context context, Host host, CoverLayout layout, boolean slideTriggers) {
+    CoverTriggerView(Context context, Host host, CoverLayout layout, boolean slideTriggers,
+                     boolean gradualTriggers) {
         super(context);
         this.host = host;
         this.layout = layout;
         tracker.setSlideTriggers(slideTriggers);
+        tracker.setGradualTriggers(gradualTriggers);
         setBackgroundColor(Color.BLACK);
     }
 
     void setSlideTriggers(boolean slideTriggers) {
         tracker.setSlideTriggers(slideTriggers);
+    }
+
+    void setGradualTriggers(boolean gradualTriggers) {
+        tracker.setGradualTriggers(gradualTriggers);
     }
 
     void setLayout(CoverLayout layout) {
@@ -151,14 +162,19 @@ class CoverTriggerView extends View {
     void releaseAll() {
         tracker.clear();
         buttons = CoverTriggerMapper.NONE;
+        leftTrigger = rightTrigger = 0;
         invalidate();
     }
 
     private void updateButtons() {
         int newButtons = tracker.getButtons(layout);
-        if (newButtons != buttons) {
+        int newLeft = tracker.getPressure(CoverTriggerMapper.LT, layout);
+        int newRight = tracker.getPressure(CoverTriggerMapper.RT, layout);
+        if (newButtons != buttons || newLeft != leftTrigger || newRight != rightTrigger) {
             buttons = newButtons;
-            host.onCoverButtonsChanged(buttons);
+            leftTrigger = newLeft;
+            rightTrigger = newRight;
+            host.onCoverButtonsChanged(buttons, leftTrigger, rightTrigger);
             invalidate();
         }
     }

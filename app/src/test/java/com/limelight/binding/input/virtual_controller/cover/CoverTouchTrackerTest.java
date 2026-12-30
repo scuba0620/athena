@@ -2,6 +2,8 @@ package com.limelight.binding.input.virtual_controller.cover;
 
 import static com.limelight.binding.input.virtual_controller.cover.CoverTriggerMapper.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -106,5 +108,72 @@ public class CoverTouchTrackerTest {
         tracker.clear();
         tracker.move(1, 1 - X, TRIGGER, layout);
         expect(NONE);
+    }
+
+    private void expectPressure(int min, int max) {
+        int pressure = tracker.getPressure(LT, layout);
+        assertTrue("" + pressure, pressure >= min && pressure <= max);
+    }
+
+    @Test
+    public void triggersAreAllOrNothingUnlessGradual() {
+        down(0.67f);
+        expectPressure(255, 255);
+        tracker.up(0);
+        expectPressure(0, 0);
+    }
+
+    @Test
+    public void gradualTriggerFollowsTheFinger() {
+        tracker.setGradualTriggers(true);
+        down(REST);
+        expectPressure(0, 0);
+        move(0.665f);
+        expectPressure(33, 45);
+        move(0.77f);
+        expectPressure(130, 160);
+        move(0.90f);
+        expectPressure(255, 255);
+        move(0.77f);
+        expectPressure(130, 160);
+        // Still held in the margin, as lightly as it gets
+        move(0.64f);
+        expectPressure(33, 33);
+        move(REST);
+        expectPressure(0, 0);
+
+        // A tap at the near edge isn't full throttle either
+        down(0.68f);
+        expectPressure(33, 70);
+    }
+
+    @Test
+    public void gradualTriggerAboveTheBumperWorksTheOtherWayUp() {
+        CoverLayout swapped = new CoverLayout(true, false);
+        tracker.setGradualTriggers(true);
+        tracker.down(0, X, 0.33f, swapped);
+        int light = tracker.getPressure(LT, swapped);
+        tracker.move(0, X, 0.05f, swapped);
+        assertEquals(255, tracker.getPressure(LT, swapped));
+        assertTrue("" + light, light < 60);
+    }
+
+    @Test
+    public void stepsTickOnceEach() {
+        TriggerSteps steps = new TriggerSteps();
+        int ticks = 0;
+        for (int pressure = 33; pressure <= 255; pressure++) {
+            ticks += steps.update(pressure) ? 1 : 0;
+        }
+        assertEquals(TriggerSteps.FULL_STEP, ticks);
+        assertTrue(steps.isFull());
+        // A shaky finger
+        for (int i = 0; i < 10; i++) {
+            assertFalse(steps.update(250 + i % 2 * 5));
+        }
+        assertTrue(steps.update(200));
+        assertFalse(steps.isFull());
+        assertTrue(steps.update(0));
+        assertFalse(steps.isPressed());
     }
 }

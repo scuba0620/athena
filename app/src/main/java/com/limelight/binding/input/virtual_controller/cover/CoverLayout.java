@@ -64,6 +64,11 @@ public final class CoverLayout {
         return BUTTONS[index ^ (swapSides ? 1 : 0) ^ (swapShoulders ? 2 : 0)];
     }
 
+    /** The zone above or below this one. */
+    static int otherOnSameSide(int index) {
+        return index ^ 2;
+    }
+
     /** @return the zone at this spot, or -1. Where zones overlap, the one with the nearest center. */
     public int zoneAt(float x, float y) {
         int best = -1;

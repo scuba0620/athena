@@ -224,6 +224,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 options.add(toggle(R.string.menu_cover, game::isCoverScreenOn, game::toggleCoverScreenTriggers));
                 options.add(toggle(R.string.menu_cover_slide_only, game::isCoverSlideOnly, game::toggleCoverSlideOnly));
+                options.add(toggle(R.string.menu_cover_gradual, game::isCoverGradual, game::toggleCoverGradual));
                 options.add(action(R.string.menu_edit_cover, game::editCoverScreenTriggers).closing());
             }
         }
