@@ -1,86 +1,103 @@
-# Athena
+<div align="center">
 
-> **Athena is a fork of Artemis Android that adds cover screen triggers.** On a book-style foldable (made for the Galaxy Z Fold 7, Android 14+), the cover screen can be turned on while the phone is unfolded and used as LB, RB, LT and RT for the on-screen gamepad. Turn it on under Settings > On-screen controls, or from the in-stream menu under Advanced. Everything else is unchanged from [Artemis](https://github.com/ClassicOldSong/moonlight-android). It installs next to the original app. The rest of this page is the original Artemis README.
+<img src="docs/images/banner.jpg" alt="Athena running on an unfolded phone, with the trigger buttons on the cover screen behind it">
 
-Previously named Moonlight Noir
+<br><br>
 
-An open source client for [Apollo](https://github.com/ClassicOldSong/Apollo)/[Sunshine](https://github.com/LizardByte/Sunshine).
+**Play your PC games on a foldable, with bumpers and triggers on the back.**
 
-Artemis Android will allow you to stream your collection of games from your Windows PC to your Android device,
-whether in your own home or over the internet.
+<a href="https://github.com/scuba0620/athena/releases/latest/download/Athena.apk"><img src="https://img.shields.io/badge/Download_the_APK-000000?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK"></a>
+<a href="https://github.com/scuba0620/athena/releases/latest"><img src="https://img.shields.io/github/v/release/scuba0620/athena?style=for-the-badge&label=latest&labelColor=000000&color=5a5f6b" alt="Latest release"></a>
+<a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPLv3-5a5f6b?style=for-the-badge&labelColor=000000" alt="GPLv3 license"></a>
 
-Artemis is currently the best fork of Moonlight with loads of optimizations for office usage.
+[Features](#features) · [Install](#install) · [What you need](#what-you-need) · [FAQ](#faq) · [Credits](#credits)
 
-A more seamless experience with virtual display will be Artemis paired with [Apollo](https://github.com/ClassicOldSong/Apollo).
+</div>
 
-# Features
+Athena streams games from your PC to your phone. Unfold it and the inner screen becomes a handheld console, while the cover screen, right where your index fingers rest, becomes LB, RB, LT and RT.
 
-If you switch back to the main stream version, you'll be missing the following awesome features which are very unlikely to be added there:
+## Features
 
-1. Custom virtual buttons with import and export support.
-2. [Custom resolutions](https://github.com/moonlight-stream/moonlight-android/pull/1349).
-3. Custom bitrates.
-4. [Multiple mouse mode switching](https://github.com/moonlight-stream/moonlight-android/pull/1304) (normal mouse, [multi-touch](https://github.com/moonlight-stream/moonlight-android/pull/1364), touchpad, disabled, local cursor mode).
-5. Optimized virtual gamepad skins and free joystick.
-6. External monitor mode.
-7. Joycon D-pad support.
-8. Simplified performance information display.
-9. [Game back menu](https://github.com/moonlight-stream/moonlight-android/pull/1171).
-10. Custom shortcut commands.
-11. Easy soft keyboard switching.
-12. Portrait mode.
-13. Display on top mode, useful for foldable phones.
-14. [Virtual touchpad space and sensitivity adjustment](https://github.com/moonlight-stream/moonlight-android/issues/1348#issuecomment-2236344729) for playing right-click view games, such as Warcraft.
-15. Force use device's own vibration motor (in case your gamepad's vibration is not effective).
-16. Gamepad debugging page to view gamepad vibration and gyroscope information, as well as Android kernel version information.
-17. Trackpad tap/scrolling support
-18. Natural track pad mode with touch screen
-19. Non-QWERTY keyboard layout support
-20. Quick Meta key with physical BACK button
-21. Frame rate lock fix for some devices
-22. Video scale mode: Fit/Fill/Stretch
-23. View pan/zoom support
-24. Rotate screen in-game
-25. Add option to quit app directly
-26. Samsung DeX scrolling support
-27. Proper click/scroll/right-click for trackpad on generic Android tablet when using local cursor
-28. Virtual Display integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-29. Server Command integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-30. Clipboard sync (requires Apollo)
-31. SBS 3D for external Displays (Using AI MiDaS v2 Lite)
+### Triggers on the back
 
-# Disclaimer
+<img src="docs/images/triggers.jpg" alt="The back of an unfolded phone, with RB, LB, RT and LT on its cover screen">
 
-This is the `go away` version of Moonlight Android.
+- **Rest, then slide.** Keep your fingers on the empty strip in the middle and slide down into a trigger or up into a bumper. Tapping works too.
+- **Gradual pressure.** The further you slide into LT or RT, the harder it presses, so you can ease onto the throttle.
+- **You can feel it.** Light ticks as you go deeper, a strong pulse at full press, and a shorter one for bumpers.
+- **Yours to arrange.** Move and resize every button, swap sides, or make the triggers slide-only so you never press them by accident.
 
-I got kicked from Moonlight and Sunshine's Discord server literally for helping people out.
+### A console on the inside
 
-This is what I got for finding a bug, opened an issue, getting no response, troubleshoot myself, fixed the issue myself, shared it by PR to the main repo hoping my efforts can help someone else during the maintainance gap.
+<img src="docs/images/colors.jpg" alt="The handheld layout in Pearl, Ocean, Obsidian, Coral and Midnight">
 
-Yes, I'm going away. Fixes and improvements on this fork are not necessarily be merged to the main repo either. I have also started [a fork of Sunshine called Apollo](https://github.com/ClassicOldSong/Apollo) and will add useful features that will never get merged by the main repo shortly. [Apollo](https://github.com/ClassicOldSong/Apollo) and [Moonlight Noir](https://github.com/ClassicOldSong/moonlight-android) will no longer be compatible with OG Sunshine and OG Moonlight eventually, but they'll work even better with much more carefully designed features.
+- **The game gets its own screen.** The picture sits above a full gamepad, so your thumbs never cover it.
+- **Five colors:** Pearl, Ocean, Obsidian, Coral and Midnight.
+- **Everything moves.** Put the sticks and buttons where your thumbs are.
 
-The main repo had stayed silent for 5 months, with nobody actually responding to issues, and people are getting totally no help besides the limited FAQ in their Discord server. I tried to answer issues and questions, solve problems within my ablilty but I got kicked out just for helping others.
+### A full keyboard, one tap away
 
-**PRs for feature improvements are welcomed here unlike the main repo, your ideas are more likely to be appreciated and your efforts are actually being respected. We welcome people who can and willing to share their efforts, helping yourselves and other people in need.**
+<img src="docs/images/keyboard.jpg" alt="The gamepad swapped for a full PC keyboard">
 
-**Update**: They have contacted me and apologized for this incident, but the fact it **happened** still motivated me to start my own fork.
+- **Swap the gamepad for a PC keyboard** with function keys, arrows, Ctrl, Alt and Win.
+- **Shortcuts are easy with thumbs.** Tap Shift, Ctrl or Alt and it applies to the next key.
 
-## Downloads
-* [Download APK directly](https://github.com/ClassicOldSong/moonlight-android/releases)
-* [Use Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.limelight.noir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FClassicOldSong%2Fmoonlight-android%22%2C%22author%22%3A%22ClassicOldSong%22%2C%22name%22%3A%22Artemis%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22nonRoot%5C%22%2C%5C%22matchGroutToUse%5C%22%3A%5C%22%241%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22v(.%2B)%5C%22%7D%22%7D) (recommended)
+### Black glass and chrome
 
-## Building
-* Install Android Studio and the Android NDK
-* Run ‘git submodule update --init --recursive’ from within moonlight-android/
-* In moonlight-android/, create a file called ‘local.properties’. Add an ‘ndk.dir=’ property to the local.properties file and set it equal to your NDK directory.
-* Build the APK using Android Studio or gradle
+<img src="docs/images/home.jpg" alt="Athena's home screen, with a list of PCs on glass panels">
 
-## Authors
+- **Redesigned from top to bottom,** with glass that bends what's behind it.
+- **A menu that stays open** while you change settings in the middle of a game.
+- **Built for foldables,** with layouts for both folded and unfolded.
+- **Updates itself.** Athena tells you when there's a new build and downloads it for you.
 
-* [Cameron Gutman](https://github.com/cgutman)  
-* [Diego Waxemberg](https://github.com/dwaxemberg)  
-* [Aaron Neyer](https://github.com/Aaronneyer)  
-* [Andrew Hennessy](https://github.com/yetanothername)
+It also has everything from Artemis: custom resolutions and bitrates, virtual displays, clipboard sync, trackpad modes and [plenty more](docs/ARTEMIS.md#features).
 
-Moonlight is the work of students at [Case Western](http://case.edu) and was
-started as a project at [MHacks](http://mhacks.org).
+## Install
+
+1. **On your PC,** install [Apollo](https://github.com/ClassicOldSong/Apollo) (recommended) or [Sunshine](https://github.com/LizardByte/Sunshine).
+2. **On your phone,** download [Athena.apk](https://github.com/scuba0620/athena/releases/latest/download/Athena.apk) and open it. Android will ask you to allow installs from your browser.
+3. **Open Athena,** pick your PC and enter the PIN it shows you on the PC.
+4. **Turn on the good parts** in Settings, under On-screen Controls Settings: *Use cover screen as bumpers and triggers* and *Handheld layout*.
+
+## What you need
+
+| | |
+|---|---|
+| **Streaming** | A 64-bit ARM Android phone or tablet, and a PC running Apollo or Sunshine |
+| **Handheld layout and keyboard** | A squarish screen, like the inside of a book-style foldable |
+| **Cover screen triggers** | A book-style foldable with Android 14 or later that lets apps use both screens at once |
+
+Athena is made for and used on a Galaxy Z Fold 7. Other foldables may work but haven't been tried.
+
+## FAQ
+
+**Is it on Google Play?**
+No. Download it here, and it keeps itself up to date after that.
+
+**Can I keep Artemis or Moonlight installed?**
+Yes. Athena is a separate app and doesn't touch them.
+
+**Do the triggers work in every game?**
+They work like the triggers on a normal controller. Gradual pressure only matters where the game uses it, like gas and brakes.
+
+**Is there an iPhone version?**
+No, Athena is Android only.
+
+## Building it yourself
+
+You need Android Studio, the Android NDK and JDK 17.
+
+```
+git clone --recursive https://github.com/scuba0620/athena.git
+cd athena
+./gradlew assembleNonRoot_gameDebug
+```
+
+## Credits
+
+Athena is a fork of [Artemis](https://github.com/ClassicOldSong/moonlight-android) by ClassicOldSong, which is a fork of [Moonlight for Android](https://github.com/moonlight-stream/moonlight-android) by Cameron Gutman, Diego Waxemberg, Aaron Neyer and Andrew Hennessy. The streaming is their work. [More about Artemis](docs/ARTEMIS.md).
+
+Like both of them, it's free software under the [GPLv3](LICENSE.txt). The heading font is [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch), under the SIL Open Font License.
+
+<sub>The pictures are 3D renders of a made-up phone showing Athena's real layouts. The cover screen is brightened so you can read it. Some show gameplay from a game streamed with Athena, which belongs to its owners. Athena isn't affiliated with or endorsed by Samsung, Microsoft, Rockstar Games or any other company.</sub>
