@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#80FF5C7A">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#80DDE2EA">
     <item><shape android:shape="oval">
-        <gradient android:angle="270" android:startColor="#CC2A2230" android:endColor="#CC0D0A12" />
+        <gradient android:angle="270" android:startColor="#CC24262B" android:endColor="#CC020203" />
         <stroke android:color="#40FFFFFF" android:width="1.5dp" />
         <size android:width="36dp" android:height="36dp" />
     </shape></item>

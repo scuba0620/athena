@@ -244,7 +244,7 @@ public class GameMenuView extends FrameLayout {
             Runnable update = () -> {
                 boolean selected = menu.getPage() == page;
                 tab.setSelected(selected);
-                tab.setTextColor(Glass.TEXT);
+                tab.setTextColor(selected ? Glass.TEXT_ON_ACCENT : Glass.TEXT);
                 Glass.setStyle(glass, selected ? GlassStyle.ACCENT : GlassStyle.MENU_ITEM);
             };
             update.run();
@@ -365,7 +365,10 @@ public class GameMenuView extends FrameLayout {
             tile.addView(indicator, params);
             refreshers.add(() -> indicator.setOn(option.isOn()));
         } else if (isChoice) {
-            Runnable update = () -> Glass.setStyle(glass, option.isOn() ? GlassStyle.ACCENT : GlassStyle.MENU_ITEM);
+            Runnable update = () -> {
+                Glass.setStyle(glass, option.isOn() ? GlassStyle.ACCENT : GlassStyle.MENU_ITEM);
+                label.setTextColor(option.isOn() ? Glass.TEXT_ON_ACCENT : Glass.TEXT);
+            };
             update.run();
             refreshers.add(update);
         }

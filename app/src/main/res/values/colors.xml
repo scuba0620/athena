@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="profileAccent">#FF5C7A</color>
-    <color name="athena_accent">#FF5C7A</color>
-    <color name="athena_crimson">#B3183A</color>
-    <color name="athena_surface">#151019</color>
-    <color name="athena_text">#F1ECE4</color>
-    <color name="athena_text_dim">#B5AEBC</color>
-    <color name="glass_dialog">#F2151019</color>
-    <!-- Weathered copper -->
-    <color name="athena_online">#7FD8B4</color>
+    <color name="profileAccent">#DDE2EA</color>
+    <color name="athena_accent">#DDE2EA</color>
+    <color name="athena_on_accent">#08080A</color>
+    <color name="athena_surface">#0B0B0D</color>
+    <color name="athena_text">#F2F4F8</color>
+    <color name="athena_text_dim">#A8ADB8</color>
+    <color name="glass_dialog">#F20A0A0C</color>
+    <!-- The one cold light in the dark -->
+    <color name="athena_online">#A9E4FF</color>
 </resources>

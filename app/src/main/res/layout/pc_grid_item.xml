@@ -110,7 +110,7 @@
                     android:layout_gravity="center"
                     android:maxLines="1"
                     
-                    android:textColor="@color/athena_text"
+                    android:textColor="@color/athena_on_accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </com.limelight.ui.glass.GlassLayout>

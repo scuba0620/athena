@@ -22,7 +22,7 @@ import com.limelight.LimeLog;
 
 /** A view background made of glass. Use {@link Glass} to put it on a view. */
 public class GlassDrawable extends Drawable {
-    private static final int FOCUS_COLOR = 0xFFFF5C7A;
+    private static final int FOCUS_COLOR = 0xFFA9E4FF;
 
     private static boolean shaderFailed;
 

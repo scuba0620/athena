@@ -25,8 +25,8 @@ public class CoverTouchTrackerTest {
 
     @Test
     public void slidesFromRestInBothDirections() {
-        for (boolean slideOnly : new boolean[]{false, true}) {
-            tracker.setSlideOnly(slideOnly);
+        for (boolean slideTriggers : new boolean[]{false, true}) {
+            tracker.setSlideTriggers(slideTriggers);
             down(REST);
             expect(NONE);
             move(TRIGGER);
@@ -46,7 +46,7 @@ public class CoverTouchTrackerTest {
         expect(LT);
         tracker.up(0);
 
-        tracker.setSlideOnly(true);
+        tracker.setSlideTriggers(true);
         down(TRIGGER);
         expect(NONE);
         move(TRIGGER + 0.05f);
@@ -57,8 +57,24 @@ public class CoverTouchTrackerTest {
     }
 
     @Test
+    public void bumpersAlwaysTakeTaps() {
+        tracker.setSlideTriggers(true);
+        down(BUMPER);
+        expect(LB);
+        tracker.up(0);
+        expect(NONE);
+
+        // Whichever buttons the player has at the top
+        CoverLayout swapped = new CoverLayout(true, false);
+        tracker.down(0, X, TRIGGER, swapped);
+        assertEquals(LB, tracker.getButtons(swapped));
+        tracker.down(0, X, BUMPER, swapped);
+        assertEquals(NONE, tracker.getButtons(swapped));
+    }
+
+    @Test
     public void slidingStraightToAnotherButtonSwitches() {
-        tracker.setSlideOnly(true);
+        tracker.setSlideTriggers(true);
         down(BUMPER);
         move(TRIGGER);
         expect(LT);

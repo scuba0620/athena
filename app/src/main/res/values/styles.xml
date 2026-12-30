@@ -21,9 +21,9 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:colorBackground">#0A080F</item>
+        <item name="android:colorBackground">#000000</item>
         <item name="colorPrimary">@color/athena_accent</item>
-        <item name="colorOnPrimary">#22060D</item>
+        <item name="colorOnPrimary">@color/athena_on_accent</item>
         <item name="colorSecondary">@color/athena_accent</item>
         <item name="colorAccent">@color/athena_accent</item>
         <item name="colorControlActivated">@color/athena_accent</item>
@@ -69,9 +69,9 @@
     <style name="SettingsTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:colorBackground">#0A080F</item>
+        <item name="android:colorBackground">#000000</item>
         <item name="colorPrimary">@color/athena_accent</item>
-        <item name="colorOnPrimary">#22060D</item>
+        <item name="colorOnPrimary">@color/athena_on_accent</item>
         <item name="colorSecondary">@color/athena_accent</item>
         <item name="colorAccent">@color/athena_accent</item>
         <item name="colorControlActivated">@color/athena_accent</item>

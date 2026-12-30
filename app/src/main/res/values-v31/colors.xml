@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The window behind is blurred on Android 12 and later -->
-    <color name="glass_dialog">#C7120E17</color>
+    <color name="glass_dialog">#CC070708</color>
 </resources>

@@ -15,9 +15,10 @@ import com.limelight.R;
 
 /** Turns ordinary views into glass. */
 public final class Glass {
-    public static final int TEXT = 0xFFF1ECE4;
-    public static final int TEXT_DIM = 0xFFB5AEBC;
-    public static final int ACCENT = 0xFFFF5C7A;
+    public static final int TEXT = 0xFFF2F4F8;
+    public static final int TEXT_DIM = 0xFFA8ADB8;
+    /** On polished glass, which is bright. */
+    public static final int TEXT_ON_ACCENT = 0xFF08080A;
 
     /** A corner radius that always ends up as a capsule. */
     public static final float CAPSULE = 1000;

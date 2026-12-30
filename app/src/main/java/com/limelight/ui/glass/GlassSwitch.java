@@ -45,14 +45,16 @@ public class GlassSwitch extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(0x4D000000);
         canvas.drawRoundRect(0, 0, w, h, r, r, paint);
-        paint.setColor(Math.round(position * 255) << 24 | 0xD92A4E);
+        paint.setColor(Math.round(position * 255) << 24 | 0xDDE2EA);
         canvas.drawRoundRect(0, 0, w, h, r, r, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp);
         paint.setColor(0x59FFFFFF);
         canvas.drawRoundRect(dp / 2, dp / 2, w - dp / 2, h - dp / 2, r, r, paint);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(0xFFF6F1EA);
+        // A black knob once the track is chrome
+        int shade = Math.round(0xE6 + (0x08 - 0xE6) * position);
+        paint.setColor(0xFF000000 | shade << 16 | shade << 8 | shade);
         canvas.drawCircle(r + (w - h) * position, r, r - 4 * dp, paint);
     }
 }

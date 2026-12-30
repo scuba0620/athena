@@ -3,16 +3,16 @@ package com.limelight.ui.glass;
 /** How thick and how dark a piece of glass is. */
 public enum GlassStyle {
     /** Large surfaces with text on them. */
-    PANEL(26, 10, 7, 0.50f, 1.35f, 0x0B0910),
+    PANEL(26, 10, 7, 0.66f, 1.2f, 0x040405),
     /** Cards and rows. */
-    CARD(16, 7, 5, 0.42f, 1.5f, 0x100C16),
+    CARD(16, 7, 5, 0.46f, 1.2f, 0x08080A),
     /** Bars and buttons that float above other things. */
-    BAR(20, 16, 4, 0.34f, 1.5f, 0x0D0A12),
-    /** The selected or most important thing. */
-    ACCENT(16, 9, 5, 0.62f, 1.6f, 0xB3183A),
+    BAR(20, 16, 4, 0.38f, 1.2f, 0x060607),
+    /** The selected or most important thing: polished chrome. Text on it is black. */
+    ACCENT(16, 9, 5, 0.82f, 1.1f, 0xDDE2EA),
     /** The menu over a running game, which can be bright and busy. */
-    MENU_PANEL(26, 10, 7, 0.66f, 1.3f, 0x0B0910),
-    MENU_ITEM(16, 7, 5, 0.66f, 1.4f, 0x1A1422);
+    MENU_PANEL(26, 10, 7, 0.70f, 1.2f, 0x040405),
+    MENU_ITEM(16, 7, 5, 0.66f, 1.2f, 0x111114);
 
     final float bezelDp, depthDp, blurDp, tint, saturation;
     final float red, green, blue;

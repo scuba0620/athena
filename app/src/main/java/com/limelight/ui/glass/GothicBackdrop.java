@@ -23,7 +23,7 @@ public final class GothicBackdrop implements GlassBackdrop {
         }
 
         sharp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        new GothicPainter(new Canvas(sharp), width, height).paint();
+        new SigilPainter(new Canvas(sharp), width, height).paint();
 
         int w = Math.max(1, width / BLUR_SCALE), h = Math.max(1, height / BLUR_SCALE);
         blurred = Bitmap.createScaledBitmap(sharp, w, h, true).copy(Bitmap.Config.ARGB_8888, true);

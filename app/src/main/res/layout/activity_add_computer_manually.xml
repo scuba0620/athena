@@ -69,7 +69,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:text="@string/nav_add_pc"
-                    android:textColor="@color/athena_text"
+                    android:textColor="@color/athena_on_accent"
                     android:textSize="16sp"
                     android:textStyle="bold" />
             </com.limelight.ui.glass.GlassLayout>

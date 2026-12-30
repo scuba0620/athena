@@ -37,16 +37,16 @@ class CoverTriggerView extends View {
     private final CoverTouchTracker tracker = new CoverTouchTracker();
     private int buttons = CoverTriggerMapper.NONE;
 
-    CoverTriggerView(Context context, Host host, CoverLayout layout, boolean slideOnly) {
+    CoverTriggerView(Context context, Host host, CoverLayout layout, boolean slideTriggers) {
         super(context);
         this.host = host;
         this.layout = layout;
-        tracker.setSlideOnly(slideOnly);
+        tracker.setSlideTriggers(slideTriggers);
         setBackgroundColor(Color.BLACK);
     }
 
-    void setSlideOnly(boolean slideOnly) {
-        tracker.setSlideOnly(slideOnly);
+    void setSlideTriggers(boolean slideTriggers) {
+        tracker.setSlideTriggers(slideTriggers);
     }
 
     void setLayout(CoverLayout layout) {

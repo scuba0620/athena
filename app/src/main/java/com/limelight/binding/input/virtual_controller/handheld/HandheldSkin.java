@@ -36,6 +36,9 @@ public final class HandheldSkin {
 
     public static HandheldSkin create(String name) {
         switch (name) {
+            case "obsidian":
+                return new HandheldSkin(0xFF101012, 0xFF000000, 0xFF131316, 0xFFE4E8EF, 0xFFDDE2EA,
+                        0xFFE4E8EF, 0xFFE4E8EF, 0xFFE4E8EF, 0xFFE4E8EF);
             case "pearl":
                 return new HandheldSkin(0xFFF1F1EE, 0xFFD3D4D3, 0xFF34363B, 0xFFE9EAEC, 0xFF2F7DE1,
                         0xFFE9EAEC, 0xFFE9EAEC, 0xFFE9EAEC, 0xFFE9EAEC);

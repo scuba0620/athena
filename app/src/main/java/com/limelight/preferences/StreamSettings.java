@@ -172,7 +172,7 @@ public class StreamSettings extends AppCompatActivity {
             TextView item = (TextView) list.getChildAt(i);
             boolean selected = i == selectedCategory;
             item.setSelected(selected);
-            item.setTextColor(selected ? Glass.TEXT : Glass.TEXT_DIM);
+            item.setTextColor(selected ? Glass.TEXT_ON_ACCENT : Glass.TEXT_DIM);
             Glass.setStyle((GlassDrawable) item.getTag(), selected ? GlassStyle.ACCENT : GlassStyle.CARD);
         }
         fragment.showCategory(selectedCategory);

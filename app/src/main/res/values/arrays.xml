@@ -150,12 +150,14 @@
 
     <string-array name="handheld_skin_names">
         <item>@string/handheld_skin_midnight</item>
+        <item>@string/handheld_skin_obsidian</item>
         <item>@string/handheld_skin_pearl</item>
         <item>@string/handheld_skin_ocean</item>
         <item>@string/handheld_skin_coral</item>
     </string-array>
     <string-array name="handheld_skin_values" translatable="false">
         <item>midnight</item>
+        <item>obsidian</item>
         <item>pearl</item>
         <item>ocean</item>
         <item>coral</item>

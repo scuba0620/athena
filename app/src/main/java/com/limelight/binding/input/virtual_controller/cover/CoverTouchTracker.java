@@ -7,7 +7,8 @@ import java.util.Map;
  * Works out which buttons the fingers on the cover screen are pressing.
  *
  * Fingers can rest on the empty parts and slide onto a button to press it. Sliding off again lets
- * go. A finger that lands on a button presses it too, unless only slides count.
+ * go. A finger that lands on a button presses it too, unless the triggers only count slides.
+ * Bumpers always take taps, like the clicky buttons that they are.
  *
  * Coordinates are fractions (0-1), as the player sees them. This class has no Android dependencies
  * so that it can be unit tested on its own.
@@ -20,21 +21,22 @@ final class CoverTouchTracker {
 
     private static final class Finger {
         int zone;
-        // False for a finger that landed on this button while only slides count
+        // False for a finger that landed on a trigger while those only count slides
         boolean pressing;
     }
 
     private final Map<Integer, Finger> fingers = new HashMap<>();
-    private boolean slideOnly;
+    private boolean slideTriggers;
 
-    void setSlideOnly(boolean slideOnly) {
-        this.slideOnly = slideOnly;
+    void setSlideTriggers(boolean slideTriggers) {
+        this.slideTriggers = slideTriggers;
     }
 
     void down(int id, float x, float y, CoverLayout layout) {
         Finger finger = new Finger();
         finger.zone = layout.zoneAt(x, y);
-        finger.pressing = finger.zone != -1 && !slideOnly;
+        finger.pressing = finger.zone != -1 &&
+                (!slideTriggers || isBumper(layout.getButton(finger.zone)));
         fingers.put(id, finger);
     }
 
@@ -47,6 +49,10 @@ final class CoverTouchTracker {
         // Off the last button, so arriving at another one counts as sliding onto it
         finger.zone = layout.zoneAt(x, y);
         finger.pressing = finger.zone != -1;
+    }
+
+    private static boolean isBumper(int button) {
+        return button == CoverTriggerMapper.LB || button == CoverTriggerMapper.RB;
     }
 
     private static boolean isWithinMargin(float[] zone, float x, float y) {

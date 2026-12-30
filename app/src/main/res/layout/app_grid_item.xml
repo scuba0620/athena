@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:layout_margin="10dp"
         android:foreground="@drawable/cover_rim"
-        app:cardBackgroundColor="#1C1522"
+        app:cardBackgroundColor="#0E0E11"
         app:cardCornerRadius="20dp"
         app:cardElevation="8dp"
         app:cardMaxElevation="8dp">

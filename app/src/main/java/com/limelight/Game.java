@@ -4298,7 +4298,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .putBoolean("checkbox_cover_triggers_slide_only", prefConfig.coverTriggersSlideOnly)
                 .apply();
         if (coverScreenTriggers != null) {
-            coverScreenTriggers.setSlideOnly(prefConfig.coverTriggersSlideOnly);
+            coverScreenTriggers.setSlideTriggers(prefConfig.coverTriggersSlideOnly);
         }
     }
 

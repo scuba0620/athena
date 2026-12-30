@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [moonlight-noir, cover-screen-triggers, glass-redesign]
+    branches: [moonlight-noir, cover-screen-triggers, design-preview]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
           assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest
           --tests '*.cover.*' --tests '*.handheld.*' --tests '*AppUpdaterTest' --tests '*DesignPreviewTest'
       - name: Print the design previews
-        if: always() && github.ref_name == 'glass-redesign'
+        if: always() && github.ref_name == 'design-preview'
         run: |
           for file in app/build/previews/*.jpg; do
             echo "PREVIEW-START $(basename "$file")"
@@ -51,7 +51,7 @@ jobs:
           if-no-files-found: error
       # A release with any other key couldn't be installed as an update
       - name: Publish the APK as a release
-        if: env.ATHENA_KEYSTORE_FILE != '' && github.ref_name != 'glass-redesign'
+        if: env.ATHENA_KEYSTORE_FILE != '' && github.ref_name != 'design-preview'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

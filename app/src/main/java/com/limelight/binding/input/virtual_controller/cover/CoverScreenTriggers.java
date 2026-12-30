@@ -52,7 +52,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private final Activity activity;
     private final Listener listener;
     private final CoverHaptics haptics;
-    private boolean slideOnly;
+    private boolean slideTriggers;
     private final SharedPreferences layoutPrefs;
     private CoverLayout layout;
     private CoverLayout editingLayout;
@@ -77,10 +77,10 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private boolean shownTurnAround;
 
     public CoverScreenTriggers(Activity activity, boolean swapShoulders, boolean swapSides,
-                               String hapticStrength, boolean slideOnly, Listener listener) {
+                               String hapticStrength, boolean slideTriggers, Listener listener) {
         this.activity = activity;
         this.listener = listener;
-        this.slideOnly = slideOnly;
+        this.slideTriggers = slideTriggers;
         haptics = new CoverHaptics(activity, hapticStrength);
 
         // Next to the on-screen button positions, so that resetting those resets this too
@@ -121,11 +121,11 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         }
     }
 
-    /** @param slideOnly whether landing on a button does nothing, so that only slides press it */
-    public void setSlideOnly(boolean slideOnly) {
-        this.slideOnly = slideOnly;
+    /** @param slideTriggers whether landing on a trigger does nothing, so that only slides press it */
+    public void setSlideTriggers(boolean slideTriggers) {
+        this.slideTriggers = slideTriggers;
         if (view != null) {
-            view.setSlideOnly(slideOnly);
+            view.setSlideTriggers(slideTriggers);
         }
     }
 
@@ -256,7 +256,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         }
 
         view = new CoverTriggerView(newSession.getContext(), this,
-                editingLayout != null ? editingLayout : layout, slideOnly);
+                editingLayout != null ? editingLayout : layout, slideTriggers);
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {
