@@ -19,6 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
       - name: Load the signing key
         env:
           ATHENA_KEYSTORE: ${{ secrets.ATHENA_KEYSTORE }}
