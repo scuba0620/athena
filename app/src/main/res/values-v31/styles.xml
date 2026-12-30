@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AthenaDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/athena_accent</item>
+        <item name="colorPrimary">@color/athena_accent</item>
+        <item name="colorControlActivated">@color/athena_accent</item>
+        <item name="android:colorAccent">@color/athena_accent</item>
+        <item name="android:textColorPrimary">@color/athena_text</item>
+        <item name="android:textColorSecondary">@color/athena_text_dim</item>
+        <item name="android:textColorAlertDialogListItem">@color/athena_text</item>
+        <item name="textColorAlertDialogListItem">@color/athena_text</item>
+        <item name="android:windowBackground">@drawable/dialog_glass</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">28dp</item>
+    </style>
+</resources>

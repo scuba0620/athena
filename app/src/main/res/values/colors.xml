@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="profileAccent">#FF4081</color>
+    <color name="profileAccent">#FF5C7A</color>
+    <color name="athena_accent">#FF5C7A</color>
+    <color name="athena_crimson">#B3183A</color>
+    <color name="athena_surface">#151019</color>
+    <color name="athena_text">#F1ECE4</color>
+    <color name="athena_text_dim">#B5AEBC</color>
+    <color name="glass_dialog">#F2151019</color>
 </resources>

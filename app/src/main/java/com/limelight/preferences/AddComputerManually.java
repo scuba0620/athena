@@ -326,6 +326,11 @@ public class AddComputerManually extends AppCompatActivity {
 
         UiHelper.notifyNewRootView(this);
 
+        // Text fields as wide as an unfolded screen are hard to use
+        View card = findViewById(R.id.addPcCard);
+        card.getLayoutParams().width = (int) Math.min(UiHelper.dpToPx(this, 520),
+                getResources().getDisplayMetrics().widthPixels - UiHelper.dpToPx(this, 48));
+
         this.hostText = findViewById(R.id.hostTextView);
         hostText.setImeOptions(EditorInfo.IME_ACTION_DONE);
         hostText.setOnEditorActionListener(new TextView.OnEditorActionListener() {

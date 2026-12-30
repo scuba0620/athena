@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:state_window_focused="true"><inset android:inset="6dp"><shape>
+        <corners android:radius="26dp" />
+        <stroke android:width="3dp" android:color="@color/athena_accent" />
+    </shape></inset></item>
+    <item><color android:color="@android:color/transparent" /></item>
+</selector>

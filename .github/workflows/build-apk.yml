@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [moonlight-noir, cover-screen-triggers]
+    branches: [moonlight-noir, cover-screen-triggers, glass-redesign]
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,15 @@ jobs:
         run: >
           ./gradlew --continue -PathenaBuild=${{ github.run_number }}
           assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest
-          --tests '*.cover.*' --tests '*.handheld.*' --tests '*AppUpdaterTest'
+          --tests '*.cover.*' --tests '*.handheld.*' --tests '*AppUpdaterTest' --tests '*DesignPreviewTest'
+      - name: Print the design previews
+        if: always() && github.ref_name == 'glass-redesign'
+        run: |
+          for file in app/build/previews/*.jpg; do
+            echo "PREVIEW-START $(basename "$file")"
+            base64 -w 800 "$file"
+            echo "PREVIEW-END"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: athena-arm64
@@ -42,7 +50,7 @@ jobs:
           if-no-files-found: error
       # A release with any other key couldn't be installed as an update
       - name: Publish the APK as a release
-        if: env.ATHENA_KEYSTORE_FILE != ''
+        if: env.ATHENA_KEYSTORE_FILE != '' && github.ref_name != 'glass-redesign'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

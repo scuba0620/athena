@@ -17,6 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.limelight.EditProfileActivity;
 import com.limelight.R;
+import com.limelight.ui.glass.Glass;
+import com.limelight.ui.glass.GlassStyle;
 
 import java.util.List;
 import java.util.UUID;
@@ -99,6 +101,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
 
         ProfileViewHolder(@NonNull View itemView) {
             super(itemView);
+            Glass.apply(itemView, GlassStyle.CARD, 26);
             profileName = itemView.findViewById(R.id.profileName);
             profileTimestamp = itemView.findViewById(R.id.profileTimestamp);
             profileActive = itemView.findViewById(R.id.profileActive);

@@ -57,6 +57,14 @@ import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import com.limelight.ui.glass.Glass;
+import com.limelight.ui.glass.GlassDrawable;
+import com.limelight.ui.glass.GlassStyle;
+import java.util.ArrayList;
+import java.util.List;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -70,6 +78,10 @@ public class StreamSettings extends AppCompatActivity {
     private int previousDisplayPixelCount;
 
     private SettingsFragment prefsFragment;
+
+    private static final String STATE_CATEGORY = "category";
+    private int selectedCategory;
+    private boolean wide;
 
     // HACK for Android 9
     static DisplayCutout displayCutoutP;
@@ -97,9 +109,73 @@ public class StreamSettings extends AppCompatActivity {
 
         UiHelper.setLocale(this);
 
-        setContentView(R.layout.activity_stream_settings);
+        if (savedInstanceState != null) {
+            selectedCategory = savedInstanceState.getInt(STATE_CATEGORY);
+        }
+        initializeViews();
+    }
 
-//        UiHelper.notifyNewRootView(this);
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_CATEGORY, selectedCategory);
+    }
+
+    /** Wide screens show the categories next to the settings, narrow ones above them. */
+    private void initializeViews() {
+        wide = getResources().getConfiguration().screenWidthDp >= 600;
+        setContentView(R.layout.activity_stream_settings);
+        UiHelper.notifyNewRootView(this);
+        findViewById(R.id.backButton).setOnClickListener(v -> onBackPressed());
+    }
+
+    /** Called by the fragment once it knows which categories this device has. */
+    private void showCategories(SettingsFragment fragment) {
+        LinearLayout list = findViewById(R.id.categoryList);
+        if (list == null || fragment != prefsFragment) {
+            return;
+        }
+        List<CharSequence> titles = fragment.getCategoryTitles();
+        selectedCategory = Math.max(0, Math.min(selectedCategory, titles.size() - 1));
+
+        float dp = getResources().getDisplayMetrics().density;
+        list.removeAllViews();
+        for (int i = 0; i < titles.size(); i++) {
+            int index = i;
+            TextView item = new TextView(this);
+            item.setText(titles.get(i));
+            item.setTextSize(15.5f);
+            item.setMaxLines(wide ? 2 : 1);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setMinHeight((int) (50 * dp));
+            item.setPadding((int) (18 * dp), (int) (8 * dp), (int) (18 * dp), (int) (8 * dp));
+            item.setFocusable(true);
+            GlassDrawable glass = Glass.apply(item, GlassStyle.CARD, 25);
+            Glass.makeSpringy(item, 1.03f);
+            item.setTag(glass);
+            item.setOnClickListener(v -> {
+                selectedCategory = index;
+                updateSelectedCategory(list, fragment);
+            });
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    wide ? LinearLayout.LayoutParams.MATCH_PARENT : LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMargins(0, 0, wide ? 0 : (int) (8 * dp), wide ? (int) (8 * dp) : 0);
+            list.addView(item, params);
+        }
+        updateSelectedCategory(list, fragment);
+    }
+
+    private void updateSelectedCategory(LinearLayout list, SettingsFragment fragment) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            TextView item = (TextView) list.getChildAt(i);
+            boolean selected = i == selectedCategory;
+            item.setSelected(selected);
+            item.setTextColor(selected ? Glass.TEXT : Glass.TEXT_DIM);
+            Glass.setStyle((GlassDrawable) item.getTag(), selected ? GlassStyle.ACCENT : GlassStyle.CARD);
+        }
+        fragment.showCategory(selectedCategory);
     }
 
     @Override
@@ -123,6 +199,13 @@ public class StreamSettings extends AppCompatActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+
+        // Folding or unfolding may call for the other layout
+        if ((newConfig.screenWidthDp >= 600) != wide) {
+            initializeViews();
+            reloadSettings();
+            return;
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode mode = getActiveDisplay(StreamSettings.this, previousPrefs).getMode();
@@ -330,6 +413,43 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             initializePreferences();
+        }
+
+        private final List<PreferenceCategory> categories = new ArrayList<>();
+
+        List<CharSequence> getCategoryTitles() {
+            List<CharSequence> titles = new ArrayList<>();
+            categories.clear();
+            PreferenceScreen screen = getPreferenceScreen();
+            for (int i = 0; i < screen.getPreferenceCount(); i++) {
+                Preference preference = screen.getPreference(i);
+                if (preference instanceof PreferenceCategory && preference.isVisible()) {
+                    PreferenceCategory category = (PreferenceCategory) preference;
+                    // There's room to show everything, now that it's one category at a time
+                    category.setInitialExpandedChildrenCount(Integer.MAX_VALUE);
+                    categories.add(category);
+                    titles.add(category.getTitle());
+                }
+            }
+            return titles;
+        }
+
+        void showCategory(int index) {
+            for (int i = 0; i < categories.size(); i++) {
+                categories.get(i).setVisible(i == index);
+            }
+            if (getListView() != null) {
+                getListView().scrollToPosition(0);
+            }
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            setDivider(null);
+            if (getActivity() instanceof StreamSettings) {
+                ((StreamSettings) getActivity()).showCategories(this);
+            }
         }
 
         public void initializePreferences() {
