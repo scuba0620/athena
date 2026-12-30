@@ -715,6 +715,13 @@
             android:summary="@string/summary_cover_screen_triggers"
             android:title="@string/title_cover_screen_triggers"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_cover_screen_triggers"
+            android:key="checkbox_cover_triggers_slide_only"
+            android:summary="@string/summary_cover_triggers_slide_only"
+            android:title="@string/title_cover_triggers_slide_only"
+            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="medium"
             android:dependency="checkbox_cover_screen_triggers"

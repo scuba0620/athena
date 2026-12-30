@@ -52,6 +52,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private final Activity activity;
     private final Listener listener;
     private final CoverHaptics haptics;
+    private boolean slideOnly;
     private final SharedPreferences layoutPrefs;
     private CoverLayout layout;
     private CoverLayout editingLayout;
@@ -76,9 +77,10 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
     private boolean shownTurnAround;
 
     public CoverScreenTriggers(Activity activity, boolean swapShoulders, boolean swapSides,
-                               String hapticStrength, Listener listener) {
+                               String hapticStrength, boolean slideOnly, Listener listener) {
         this.activity = activity;
         this.listener = listener;
+        this.slideOnly = slideOnly;
         haptics = new CoverHaptics(activity, hapticStrength);
 
         // Next to the on-screen button positions, so that resetting those resets this too
@@ -116,6 +118,14 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         } else {
             stopEditing();
             closeSession();
+        }
+    }
+
+    /** @param slideOnly whether landing on a button does nothing, so that only slides press it */
+    public void setSlideOnly(boolean slideOnly) {
+        this.slideOnly = slideOnly;
+        if (view != null) {
+            view.setSlideOnly(slideOnly);
         }
     }
 
@@ -246,7 +256,7 @@ public class CoverScreenTriggers implements WindowAreaPresentationSessionCallbac
         }
 
         view = new CoverTriggerView(newSession.getContext(), this,
-                editingLayout != null ? editingLayout : layout);
+                editingLayout != null ? editingLayout : layout, slideOnly);
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {

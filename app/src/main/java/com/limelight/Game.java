@@ -1170,7 +1170,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
             coverScreenTriggers = new CoverScreenTriggers(this,
                     prefConfig.coverTriggersSwapShoulders, prefConfig.coverTriggersSwapSides,
-                    prefConfig.coverTriggersHaptics,
+                    prefConfig.coverTriggersHaptics, prefConfig.coverTriggersSlideOnly,
                     buttons -> virtualController.setCoverButtons(buttons));
         }
         coverScreenTriggers.setWanted(wanted);
@@ -4284,6 +4284,22 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public boolean isCoverScreenOn() {
         return prefConfig.coverScreenTriggers && isVirtualControllerShown();
+    }
+
+    public boolean isCoverSlideOnly() {
+        return prefConfig.coverTriggersSlideOnly;
+    }
+
+    /** Remembered, because it's about how the player holds the device and not about this stream. */
+    public void toggleCoverSlideOnly() {
+        prefConfig.coverTriggersSlideOnly = !prefConfig.coverTriggersSlideOnly;
+        ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
+                .edit()
+                .putBoolean("checkbox_cover_triggers_slide_only", prefConfig.coverTriggersSlideOnly)
+                .apply();
+        if (coverScreenTriggers != null) {
+            coverScreenTriggers.setSlideOnly(prefConfig.coverTriggersSlideOnly);
+        }
     }
 
     public boolean isKeyboardControllerShown() {

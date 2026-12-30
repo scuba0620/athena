@@ -260,6 +260,7 @@ public class PreferenceConfiguration {
     public boolean coverTriggersSwapShoulders;
     public boolean coverTriggersSwapSides;
     public String coverTriggersHaptics;
+    public boolean coverTriggersSlideOnly;
     public boolean enableBatteryReport;
     public boolean forceQwerty;
     public boolean backAsMeta;
@@ -945,6 +946,7 @@ private static int getFramePacingValue(Context context) {
         config.coverScreenTriggers = prefs.getBoolean("checkbox_cover_screen_triggers", false);
         config.coverTriggersSwapShoulders = prefs.getBoolean("checkbox_cover_triggers_swap_shoulders", false);
         config.coverTriggersSwapSides = prefs.getBoolean("checkbox_cover_triggers_swap_sides", false);
+        config.coverTriggersSlideOnly = prefs.getBoolean("checkbox_cover_triggers_slide_only", false);
         config.coverTriggersHaptics = prefs.getString("list_cover_triggers_haptics", "medium");
         config.vibrateOsc = prefs.getBoolean(VIBRATE_OSC_PREF_STRING, DEFAULT_VIBRATE_OSC);
         config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);

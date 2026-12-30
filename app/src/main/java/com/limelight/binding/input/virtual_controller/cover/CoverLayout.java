@@ -17,11 +17,14 @@ public final class CoverLayout {
     private static final float MIN_HEIGHT = 0.16f;
 
     private static final float SIDE = 0.35f;
+    // Fingers rest on the strip between the upper and lower buttons and slide either way
+    private static final float UPPER_END = 0.34f;
+    private static final float LOWER_START = 0.66f;
     private static final float[][] DEFAULT = {
-            {0, 0, SIDE, 0.5f},             // Upper left
-            {1 - SIDE, 0, 1, 0.5f},         // Upper right
-            {0, 0.5f, SIDE, 1},             // Lower left
-            {1 - SIDE, 0.5f, 1, 1},         // Lower right
+            {0, 0, SIDE, UPPER_END},                // Upper left
+            {1 - SIDE, 0, 1, UPPER_END},            // Upper right
+            {0, LOWER_START, SIDE, 1},              // Lower left
+            {1 - SIDE, LOWER_START, 1, 1},          // Lower right
     };
     private static final int[] BUTTONS = {
             CoverTriggerMapper.LB, CoverTriggerMapper.RB, CoverTriggerMapper.LT, CoverTriggerMapper.RT

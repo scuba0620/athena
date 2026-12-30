@@ -5,7 +5,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.util.SparseIntArray;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.Surface;
@@ -35,16 +34,19 @@ class CoverTriggerView extends View {
     private CoverLayout layout;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    // Pointer ID -> button. A finger keeps the button that it landed on until it lifts, so drifting
-    // on a surface that the player can't see doesn't let go of a held trigger.
-    private final SparseIntArray pointers = new SparseIntArray();
+    private final CoverTouchTracker tracker = new CoverTouchTracker();
     private int buttons = CoverTriggerMapper.NONE;
 
-    CoverTriggerView(Context context, Host host, CoverLayout layout) {
+    CoverTriggerView(Context context, Host host, CoverLayout layout, boolean slideOnly) {
         super(context);
         this.host = host;
         this.layout = layout;
+        tracker.setSlideOnly(slideOnly);
         setBackgroundColor(Color.BLACK);
+    }
+
+    void setSlideOnly(boolean slideOnly) {
+        tracker.setSlideOnly(slideOnly);
     }
 
     void setLayout(CoverLayout layout) {
@@ -117,21 +119,25 @@ class CoverTriggerView extends View {
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pointers.clear();
+                tracker.clear();
                 requestUnbufferedDispatch(event);
                 // fall through
             case MotionEvent.ACTION_POINTER_DOWN:
                 float[] point = toPlayer(event, index);
-                int zone = layout.zoneAt(point[0], point[1]);
-                pointers.put(event.getPointerId(index),
-                        zone == -1 ? CoverTriggerMapper.NONE : layout.getButton(zone));
+                tracker.down(event.getPointerId(index), point[0], point[1], layout);
+                break;
+            case MotionEvent.ACTION_MOVE:
+                for (int i = 0; i < event.getPointerCount(); i++) {
+                    float[] moved = toPlayer(event, i);
+                    tracker.move(event.getPointerId(i), moved[0], moved[1], layout);
+                }
                 break;
             case MotionEvent.ACTION_POINTER_UP:
-                pointers.delete(event.getPointerId(index));
+                tracker.up(event.getPointerId(index));
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                pointers.clear();
+                tracker.clear();
                 break;
             default:
                 return true;
@@ -143,17 +149,13 @@ class CoverTriggerView extends View {
 
     /** Forgets every finger without reporting it. Each has to lift and touch again to press. */
     void releaseAll() {
-        pointers.clear();
+        tracker.clear();
         buttons = CoverTriggerMapper.NONE;
         invalidate();
     }
 
     private void updateButtons() {
-        int newButtons = CoverTriggerMapper.NONE;
-        for (int i = 0; i < pointers.size(); i++) {
-            newButtons |= pointers.valueAt(i);
-        }
-
+        int newButtons = tracker.getButtons(layout);
         if (newButtons != buttons) {
             buttons = newButtons;
             host.onCoverButtonsChanged(buttons);

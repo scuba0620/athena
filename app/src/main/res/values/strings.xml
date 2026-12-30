@@ -277,13 +277,16 @@
     <string name="toast_handheld_layout_unsupported">The handheld layout needs a squarish screen. Unfold the device to use it.</string>
     <string name="title_cover_screen_triggers">Use cover screen as bumpers and triggers</string>
     <string name="summary_cover_screen_triggers">On an unfolded foldable, turn on the cover screen and use it as LB, RB, LT and RT (Android 14 and later)</string>
+    <string name="title_cover_triggers_slide_only">Cover screen: slide only</string>
+    <string name="summary_cover_triggers_slide_only">Ignore taps. Rest your fingers between the buttons, then slide up into LB and RB or down into LT and RT.</string>
+    <string name="menu_cover_slide_only">Cover buttons: slide only</string>
     <string name="title_cover_triggers_haptics">Cover screen: vibration</string>
     <string name="summary_cover_triggers_haptics">A short pulse for LB and RB, a longer one for LT and RT</string>
     <string name="cover_haptics_off">Off</string>
     <string name="cover_haptics_light">Light</string>
     <string name="cover_haptics_medium">Medium</string>
     <string name="cover_haptics_strong">Strong</string>
-    <string name="cover_editor_help">Drag a button to move it, or drag a corner to resize it. Touch the back to see where your fingers land. Areas without a button ignore touches.</string>
+    <string name="cover_editor_help">Drag a button to move it, or drag a corner to resize it. Leave empty space to rest your fingers on, and slide from there onto a button to press it. Touch the back to see where your fingers are.</string>
     <string name="cover_editor_save">Save</string>
     <string name="cover_editor_cancel">Cancel</string>
     <string name="cover_editor_reset">Reset</string>

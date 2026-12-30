@@ -20,7 +20,7 @@ public class CoverLayoutTest {
     public void movingStaysOnScreenAndKeepsSize() {
         CoverLayout layout = new CoverLayout(false, false);
         layout.move(0, layout.getZone(0), 5, 5);
-        assertArrayEquals(new float[]{0.65f, 0.5f, 1, 1}, layout.getZone(0), 0.0001f);
+        assertArrayEquals(new float[]{0.65f, 0.66f, 1, 1}, layout.getZone(0), 0.0001f);
     }
 
     @Test
