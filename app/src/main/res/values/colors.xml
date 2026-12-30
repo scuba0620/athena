@@ -7,4 +7,6 @@
     <color name="athena_text">#F1ECE4</color>
     <color name="athena_text_dim">#B5AEBC</color>
     <color name="glass_dialog">#F2151019</color>
+    <!-- Weathered copper -->
+    <color name="athena_online">#7FD8B4</color>
 </resources>

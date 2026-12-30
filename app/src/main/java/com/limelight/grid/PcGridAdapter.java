@@ -41,7 +41,7 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         status.setText(offline ? R.string.pc_status_offline : !online ? R.string.pc_status_checking :
                 !paired ? R.string.pc_status_unpaired : running ? R.string.pc_status_running : R.string.pc_status_ready);
         status.setTextColor(context.getResources().getColor(
-                online ? R.color.athena_accent : R.color.athena_text_dim));
+                online ? R.color.athena_online : R.color.athena_text_dim));
 
         View primary = card.findViewById(R.id.pc_primary);
         primary.setVisibility(online || offline ? View.VISIBLE : View.INVISIBLE);

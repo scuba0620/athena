@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:maxLines="1"
-                    android:text="@string/applist_menu_resume"
+                    android:text="@string/pc_action_resume"
                     android:textColor="@color/athena_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />

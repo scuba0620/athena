@@ -17,6 +17,8 @@ public class GlassLayout extends FrameLayout {
                 getResources().getDisplayMetrics().density;
         values.recycle();
         Glass.apply(this, style, radius);
+        // Lists inside must not stick out of the rounded corners
+        setClipToOutline(true);
         if (isClickable()) {
             Glass.makeSpringy(this, 1.03f);
         }

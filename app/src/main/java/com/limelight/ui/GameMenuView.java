@@ -180,8 +180,10 @@ public class GameMenuView extends FrameLayout {
 
         LinearLayout tabs = new LinearLayout(activity);
         content = new ScrollView(activity);
-        content.setScrollBarStyle(SCROLLBARS_OUTSIDE_OVERLAY);
-        content.setClipToPadding(false);
+        content.setVerticalScrollBarEnabled(false);
+        // Shows that there is more to scroll to
+        content.setVerticalFadingEdgeEnabled(true);
+        content.setFadingEdgeLength(px(36));
 
         LinearLayout body = new LinearLayout(activity);
         LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1);
@@ -303,7 +305,9 @@ public class GameMenuView extends FrameLayout {
                 params.bottomMargin = px(10);
                 list.addView(row, params);
             }
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
+                    // Both of a row are as tall as the taller one. An option on its own has no such pair.
+                    i % columns == 0 && i == options.size() - 1 ? LayoutParams.WRAP_CONTENT : LayoutParams.MATCH_PARENT, 1);
             if (i % columns > 0) {
                 params.leftMargin = px(10);
             }

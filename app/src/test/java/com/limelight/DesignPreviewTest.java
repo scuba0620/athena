@@ -200,6 +200,12 @@ public class DesignPreviewTest {
         save(activity.getWindow().getDecorView(), "library");
     }
 
+    private static void setAllowMouseMode(Game game) throws Exception {
+        Field field = Game.class.getDeclaredField("allowChangeMouseMode");
+        field.setAccessible(true);
+        field.set(game, true);
+    }
+
     private static void menu(String name, GameMenu.Page page) throws Exception {
         Activity activity = Robolectric.buildActivity(ProfilesActivity.class).setup().get();
         View decor = activity.getWindow().getDecorView();
@@ -236,6 +242,11 @@ public class DesignPreviewTest {
         };
 
         Game mock = org.mockito.Mockito.mock(Game.class);
+        org.mockito.Mockito.when(mock.getMouseModeOptions()).thenReturn(java.util.Arrays.asList(
+                new com.limelight.utils.MouseModeOption(0, "Multi-touch"),
+                new com.limelight.utils.MouseModeOption(2, "Trackpad")));
+        org.mockito.Mockito.when(mock.getMouseMode()).thenReturn(2);
+        setAllowMouseMode(mock);
         org.mockito.Mockito.when(mock.getResources()).thenReturn(activity.getResources());
         org.mockito.Mockito.when(mock.getServerCmds()).thenReturn(new java.util.ArrayList<>());
         org.mockito.Mockito.when(mock.isHandheldLayoutOn()).thenReturn(true);
@@ -256,6 +267,6 @@ public class DesignPreviewTest {
     @Test
     @Config(qualifiers = FOLDED)
     public void menuFolded() throws Exception {
-        menu("menu_folded", GameMenu.Page.SESSION);
+        menu("menu_folded", GameMenu.Page.TOUCH);
     }
 }

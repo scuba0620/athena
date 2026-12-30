@@ -92,10 +92,19 @@ final class GlassRenderer {
             "  return half4(color, 1.0) * half(mask);" +
             "}";
 
-    private final RuntimeShader shader = new RuntimeShader(SHADER);
+    private final RuntimeShader shader = compile();
     private final Paint paint = new Paint();
     private final Matrix matrix = new Matrix();
     private RenderNode node;
+
+    private static RuntimeShader compile() {
+        try {
+            return new RuntimeShader(SHADER);
+        } catch (IllegalArgumentException e) {
+            // Early versions of the language had another name for this
+            return new RuntimeShader(SHADER.replace("content.eval(", "sample(content, "));
+        }
+    }
 
     void setShape(float width, float height, float radius, GlassStyle style, float dp) {
         // Thin pieces have a thinner edge, so that there's always a flat part in the middle

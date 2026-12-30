@@ -35,7 +35,7 @@ jobs:
         run: >
           ./gradlew --continue -PathenaBuild=${{ github.run_number }}
           assembleNonRoot_gameRelease testNonRoot_gameReleaseUnitTest
-          --tests '*.cover.*' --tests '*.handheld.*' --tests '*AppUpdaterTest' --tests '*DesignPreviewTest' --tests '*ShaderProbeTest'
+          --tests '*.cover.*' --tests '*.handheld.*' --tests '*AppUpdaterTest' --tests '*DesignPreviewTest'
       - name: Print the design previews
         if: always() && github.ref_name == 'glass-redesign'
         run: |

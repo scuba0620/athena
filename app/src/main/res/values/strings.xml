@@ -801,6 +801,7 @@
     <string name="pc_status_unpaired">Online, not paired yet</string>
     <string name="pc_status_ready">Ready</string>
     <string name="pc_status_running">A game is running</string>
+    <string name="pc_action_resume">Resume</string>
     <string name="pc_action_open">Open library</string>
     <string name="pc_action_pair">Pair</string>
     <string name="pc_action_wake">Wake up</string>
