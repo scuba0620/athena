@@ -10,6 +10,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.view.MotionEvent;
 
+import com.limelight.binding.input.virtual_controller.handheld.HandheldSkin;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -219,6 +221,18 @@ public class AnalogStick extends VirtualControllerElement {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
+        HandheldSkin skin = virtualController.getHandheldSkin();
+        if (skin != null) {
+            boolean touched = stick_state != STICK_STATE.NO_MOVEMENT;
+            float range = Math.max(radius_complete - radius_analog_stick, 1);
+            skin.drawStick(canvas, getWidth(), getHeight(),
+                    touched ? (position_stick_x - getWidth() / 2f) / range : 0,
+                    touched ? (position_stick_y - getHeight() / 2f) / range : 0,
+                    touched, isPressed() && click_state == CLICK_STATE.DOUBLE);
+            drawConfigurationOutline(canvas);
+            return;
+        }
+
         // set transparent background
         canvas.drawColor(Color.TRANSPARENT);
 

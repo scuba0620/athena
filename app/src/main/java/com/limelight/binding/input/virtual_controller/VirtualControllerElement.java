@@ -122,6 +122,17 @@ public abstract class VirtualControllerElement extends View {
         super.onDraw(canvas);
     }
 
+    /** Shows which layout editor mode is on, over controls that don't change color themselves. */
+    protected void drawConfigurationOutline(Canvas canvas) {
+        if (virtualController.getControllerMode() != VirtualController.ControllerMode.Active) {
+            float width = getDefaultStrokeWidth();
+            paint.setColor(getDefaultColor());
+            paint.setStrokeWidth(width);
+            paint.setStyle(Paint.Style.STROKE);
+            canvas.drawRect(width, width, getWidth() - width, getHeight() - width, paint);
+        }
+    }
+
     /*
     protected void actionShowNormalColorChooser() {
         AmbilWarnaDialog colorDialog = new AmbilWarnaDialog(getContext(), normalColor, true, new AmbilWarnaDialog.OnAmbilWarnaListener() {

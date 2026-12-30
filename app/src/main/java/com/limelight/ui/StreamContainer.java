@@ -52,6 +52,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
 
     private double desiredAspectRatio;
     private boolean fillDisplay = false;
+    private boolean framed = false;
 
     private boolean isSurfaceReady = false;
 
@@ -110,8 +111,18 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         requestLayout();
     }
 
+    /** A framed stream takes exactly the size that it's given, which already has the right shape. */
+    public void setFramed(boolean framed) {
+        this.framed = framed;
+        requestLayout();
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (framed) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         if (renderMode != StreamMode.MODE_2D) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
             return;

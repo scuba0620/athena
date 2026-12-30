@@ -686,6 +686,31 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_show_onscreen_controls"
+            android:key="checkbox_handheld_layout"
+            android:summary="@string/summary_handheld_layout"
+            android:title="@string/title_handheld_layout"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="midnight"
+            android:dependency="checkbox_handheld_layout"
+            android:entries="@array/handheld_skin_names"
+            android:entryValues="@array/handheld_skin_values"
+            android:key="list_handheld_skin"
+            android:title="@string/title_handheld_skin"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="large"
+            android:dependency="checkbox_handheld_layout"
+            android:entries="@array/handheld_size_names"
+            android:entryValues="@array/handheld_size_values"
+            android:key="list_handheld_screen_size"
+            android:title="@string/title_handheld_screen_size"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_show_onscreen_controls"
             android:key="checkbox_cover_screen_triggers"
             android:summary="@string/summary_cover_screen_triggers"
             android:title="@string/title_cover_screen_triggers"

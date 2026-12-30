@@ -254,6 +254,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard_model), true, game::toggleKeyboardController));
         if (!game.isOnExternalDisplay()) {
             options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_model), true, game::toggleVirtualController));
+            options.add(new MenuOption(getString(R.string.game_menu_toggle_handheld_layout), true, game::toggleHandheldLayout));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 options.add(new MenuOption(getString(R.string.game_menu_toggle_cover_triggers), true, game::toggleCoverScreenTriggers));
                 options.add(new MenuOption(getString(R.string.game_menu_edit_cover_triggers), true, game::editCoverScreenTriggers));

@@ -148,6 +148,28 @@
     </string-array>
 
 
+    <string-array name="handheld_skin_names">
+        <item>@string/handheld_skin_midnight</item>
+        <item>@string/handheld_skin_pearl</item>
+        <item>@string/handheld_skin_ocean</item>
+        <item>@string/handheld_skin_coral</item>
+    </string-array>
+    <string-array name="handheld_skin_values" translatable="false">
+        <item>midnight</item>
+        <item>pearl</item>
+        <item>ocean</item>
+        <item>coral</item>
+    </string-array>
+    <string-array name="handheld_size_names">
+        <item>@string/handheld_size_large</item>
+        <item>@string/handheld_size_medium</item>
+        <item>@string/handheld_size_small</item>
+    </string-array>
+    <string-array name="handheld_size_values" translatable="false">
+        <item>large</item>
+        <item>medium</item>
+        <item>small</item>
+    </string-array>
     <string-array name="cover_haptics_names">
         <item>@string/cover_haptics_off</item>
         <item>@string/cover_haptics_light</item>

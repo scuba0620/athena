@@ -12,6 +12,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 
+import com.limelight.binding.input.virtual_controller.handheld.HandheldSkin;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.ArrayList;
@@ -143,6 +144,13 @@ public class DigitalButton extends VirtualControllerElement {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
+        HandheldSkin skin = virtualController.getHandheldSkin();
+        if (skin != null) {
+            skin.drawButton(canvas, elementId, text, isPressed(), getWidth(), getHeight());
+            drawConfigurationOutline(canvas);
+            return;
+        }
+
         // set transparent background
         canvas.drawColor(Color.TRANSPARENT);
 

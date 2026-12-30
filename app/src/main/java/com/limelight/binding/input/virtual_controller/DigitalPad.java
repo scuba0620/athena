@@ -17,6 +17,7 @@ import android.view.MotionEvent;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.handheld.HandheldSkin;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.ArrayList;
@@ -46,6 +47,14 @@ public class DigitalPad extends VirtualControllerElement {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
+        HandheldSkin skin = virtualController.getHandheldSkin();
+        if (skin != null) {
+            // The skin's order is left, up, right, down, the same as the direction flags
+            skin.drawDpad(canvas, getWidth(), getHeight(), direction);
+            drawConfigurationOutline(canvas);
+            return;
+        }
+
         // set transparent background
         canvas.drawColor(Color.TRANSPARENT);
 

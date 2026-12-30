@@ -253,6 +253,9 @@ public class PreferenceConfiguration {
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
     public boolean onscreenController;
     public boolean hideOSCWhenHasGamepad;
+    public boolean handheldLayout;
+    public String handheldSkin;
+    public String handheldScreenSize;
     public boolean coverScreenTriggers;
     public boolean coverTriggersSwapShoulders;
     public boolean coverTriggersSwapSides;
@@ -936,6 +939,9 @@ private static int getFramePacingValue(Context context) {
         config.mouseNavButtons = prefs.getBoolean(MOUSE_NAV_BUTTONS_STRING, DEFAULT_MOUSE_NAV_BUTTONS);
         config.rememberMouseMode = prefs.getBoolean(REMEMBER_MOUSE_MODE_PREF_STRING, DEFAULT_REMEMBER_MOUSE_MODE);
         config.unlockFps = prefs.getBoolean(UNLOCK_FPS_STRING, DEFAULT_UNLOCK_FPS);
+        config.handheldLayout = prefs.getBoolean("checkbox_handheld_layout", false);
+        config.handheldSkin = prefs.getString("list_handheld_skin", "midnight");
+        config.handheldScreenSize = prefs.getString("list_handheld_screen_size", "large");
         config.coverScreenTriggers = prefs.getBoolean("checkbox_cover_screen_triggers", false);
         config.coverTriggersSwapShoulders = prefs.getBoolean("checkbox_cover_triggers_swap_shoulders", false);
         config.coverTriggersSwapSides = prefs.getBoolean("checkbox_cover_triggers_swap_sides", false);

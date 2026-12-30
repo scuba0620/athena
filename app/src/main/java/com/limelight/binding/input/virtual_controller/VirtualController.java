@@ -21,6 +21,8 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.virtual_controller.cover.CoverTriggerMapper;
+import com.limelight.binding.input.virtual_controller.handheld.HandheldLayout;
+import com.limelight.binding.input.virtual_controller.handheld.HandheldSkin;
 import com.limelight.nvstream.input.ControllerPacket;
 import com.limelight.preferences.PreferenceConfiguration;
 
@@ -67,6 +69,9 @@ public class VirtualController {
     // Held on the cover screen. Kept apart from inputContext so that releasing an on-screen button
     // doesn't release the same button on the cover, and vice versa.
     private int coverButtons = CoverTriggerMapper.NONE;
+
+    private HandheldLayout handheldLayout;
+    private HandheldSkin handheldSkin;
 
     private Button buttonConfigure = null;
 
@@ -223,6 +228,15 @@ public class VirtualController {
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(buttonSize, buttonSize);
         params.leftMargin = 15;
         params.topMargin = 15;
+        buttonConfigure.setAlpha(0.25f);
+        if (handheldLayout != null) {
+            float[] rect = handheldLayout.getElement(HandheldLayout.SETTINGS);
+            params.leftMargin = (int) rect[HandheldLayout.LEFT];
+            params.topMargin = (int) rect[HandheldLayout.TOP];
+            params.width = (int) (rect[HandheldLayout.RIGHT] - rect[HandheldLayout.LEFT]);
+            params.height = (int) (rect[HandheldLayout.BOTTOM] - rect[HandheldLayout.TOP]);
+            buttonConfigure.setAlpha(0.5f);
+        }
         frame_layout.addView(buttonConfigure, params);
 
         // Start with the default layout
@@ -230,6 +244,38 @@ public class VirtualController {
 
         // Apply user preferences onto the default layout
         VirtualControllerConfigurationLoader.loadFromPreferences(this, context);
+    }
+
+    /** Switches to the handheld layout, or back to the normal one with null. */
+    public void setHandheld(HandheldLayout layout, HandheldSkin skin) {
+        handheldLayout = layout;
+        handheldSkin = layout != null ? skin : null;
+    }
+
+    /** Places every control again, without changing whether they are shown. */
+    public void relayout() {
+        boolean shown = isShown();
+
+        // Unsaved edits belong to the old layout, and whatever was held can't be let go of anymore
+        currentMode = ControllerMode.Active;
+        inputContext = new ControllerInputContext();
+        sendAndRetransmit();
+
+        refreshLayout();
+        if (shown) {
+            showEnabledElements();
+        } else {
+            hide();
+        }
+    }
+
+    HandheldLayout getHandheldLayout() {
+        return handheldLayout;
+    }
+
+    /** @return null if the normal look is in use */
+    HandheldSkin getHandheldSkin() {
+        return handheldSkin;
     }
 
     public ControllerMode getControllerMode() {

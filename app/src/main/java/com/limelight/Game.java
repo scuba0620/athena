@@ -23,6 +23,7 @@ import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.input.virtual_controller.cover.CoverScreenTriggers;
+import com.limelight.binding.input.virtual_controller.handheld.HandheldMode;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
@@ -173,6 +174,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
     private CoverScreenTriggers coverScreenTriggers;
+    private HandheldMode handheldMode;
     private boolean resumed;
 
     private KeyBoardController keyBoardController;
@@ -467,6 +469,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         streamContainer.setCommitTextEnabled(prefConfig.enableCommitText);
 
         rootView = streamContainer.getParent();
+        ((View) rootView).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                // Views can't be moved around in the middle of a layout pass
+                v.post(this::updateHandheldLayout);
+            }
+        });
 
         //串流画面 顶部居中显示
         if(prefConfig.alignDisplayTopCenter){
@@ -1105,7 +1113,44 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         virtualController = new VirtualController(controllerHandler, (FrameLayout)rootView, this);
         virtualController.refreshLayout();
         virtualController.show();
+        updateHandheldLayout();
         updateCoverScreenTriggers();
+    }
+
+    /** Frames the stream above a controller deck for as long as the on-screen gamepad is up. */
+    private void updateHandheldLayout() {
+        if (virtualController == null) {
+            return;
+        }
+
+        FrameLayout root = (FrameLayout) rootView;
+        if (handheldMode == null) {
+            if (!prefConfig.handheldLayout) {
+                return;
+            }
+            handheldMode = new HandheldMode(root, streamContainer,
+                    prefConfig.handheldSkin, prefConfig.handheldScreenSize);
+        }
+
+        boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+        boolean wanted = prefConfig.handheldLayout && !onExternelDisplay && !inPip && virtualController.isShown();
+        boolean changed = handheldMode.update(wanted, root.getWidth(), root.getHeight(),
+                (double) displayWidth / displayHeight, !prefConfig.coverScreenTriggers);
+        if (changed) {
+            virtualController.setHandheld(handheldMode.getLayout(), handheldMode.getSkin());
+            virtualController.relayout();
+        }
+    }
+
+    public void toggleHandheldLayout() {
+        prefConfig.handheldLayout = !prefConfig.handheldLayout;
+        if (prefConfig.handheldLayout && (virtualController == null || !virtualController.isShown())) {
+            toggleVirtualController();
+        }
+        updateHandheldLayout();
+        if (prefConfig.handheldLayout && handheldMode != null && handheldMode.getLayout() == null) {
+            Toast.makeText(this, R.string.toast_handheld_layout_unsupported, Toast.LENGTH_LONG).show();
+        }
     }
 
     /** Uses the cover screen as bumpers and triggers for as long as the on-screen gamepad is up. */
@@ -1146,6 +1191,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // The cover screen only works as part of the on-screen gamepad
             toggleVirtualController();
         }
+        // The deck only has its own bumpers and triggers while the cover screen doesn't
+        updateHandheldLayout();
         updateCoverScreenTriggers();
     }
 
@@ -1184,6 +1231,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return;
         }
         prefConfig.onscreenController= virtualController.switchShowHide() != 0;
+        updateHandheldLayout();
         updateCoverScreenTriggers();
     }
 
@@ -1329,6 +1377,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
         }
 
+        updateHandheldLayout();
         updateCoverScreenTriggers();
     }
 

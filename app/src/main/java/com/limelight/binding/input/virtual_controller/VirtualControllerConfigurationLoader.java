@@ -8,8 +8,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.DisplayMetrics;
+import android.view.View;
+import android.widget.FrameLayout;
 
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.handheld.HandheldLayout;
 import com.limelight.nvstream.input.ControllerPacket;
 import com.limelight.preferences.PreferenceConfiguration;
 
@@ -18,6 +21,38 @@ import org.json.JSONObject;
 
 public class VirtualControllerConfigurationLoader {
     public static final String OSC_PREFERENCE = "OSC";
+    public static final String OSC_HANDHELD_PREFERENCE = "OSC_handheld";
+
+    private static SharedPreferences getPreferences(VirtualController controller, Context context) {
+        return context.getSharedPreferences(
+                controller.getHandheldLayout() != null ? OSC_HANDHELD_PREFERENCE : OSC_PREFERENCE,
+                Activity.MODE_PRIVATE);
+    }
+
+    private static String getPreferenceKey(VirtualController controller, VirtualControllerElement element) {
+        HandheldLayout handheld = controller.getHandheldLayout();
+        return (handheld != null ? handheld.getKey() : "") + element.elementId;
+    }
+
+    /** Moves the default controls to their places on the handheld deck. */
+    private static void applyHandheldLayout(VirtualController controller, HandheldLayout handheld) {
+        for (VirtualControllerElement element : controller.getElements()) {
+            float[] rect = handheld.getElement(element.elementId);
+            if (rect == null) {
+                // The cover screen has these. They can still be turned on in the layout editor.
+                element.enabled = false;
+                element.setVisibility(View.GONE);
+                continue;
+            }
+
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) element.getLayoutParams();
+            params.leftMargin = Math.round(rect[HandheldLayout.LEFT]);
+            params.topMargin = Math.round(rect[HandheldLayout.TOP]);
+            params.width = Math.round(rect[HandheldLayout.RIGHT] - rect[HandheldLayout.LEFT]);
+            params.height = Math.round(rect[HandheldLayout.BOTTOM] - rect[HandheldLayout.TOP]);
+            element.setLayoutParams(params);
+        }
+    }
 
     private static int getPercent(
             int percent,
@@ -211,6 +246,13 @@ public class VirtualControllerConfigurationLoader {
 
         DisplayMetrics screen = context.getResources().getDisplayMetrics();
         PreferenceConfiguration config = PreferenceConfiguration.readPreferences(context);
+
+        HandheldLayout handheld = controller.getHandheldLayout();
+        if (handheld != null) {
+            // The deck always has every control, and its sticks stay in their sockets
+            config.onlyL3R3 = false;
+            config.enableNewAnalogStick = false;
+        }
 
         // Displace controls on the right by this amount of pixels to account for different aspect ratios
         int rightDisplacement = screen.widthPixels - screen.heightPixels * 16 / 9;
@@ -409,14 +451,18 @@ public class VirtualControllerConfigurationLoader {
         }
 
         controller.setOpacity(config.oscOpacity);
+
+        if (handheld != null) {
+            applyHandheldLayout(controller, handheld);
+        }
     }
 
     public static void saveProfile(final VirtualController controller,
                                    final Context context) {
-        SharedPreferences.Editor prefEditor = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();
+        SharedPreferences.Editor prefEditor = getPreferences(controller, context).edit();
 
         for (VirtualControllerElement element : controller.getElements()) {
-            String prefKey = ""+element.elementId;
+            String prefKey = getPreferenceKey(controller, element);
             try {
                 prefEditor.putString(prefKey, element.getConfiguration().toString());
             } catch (JSONException e) {
@@ -428,10 +474,10 @@ public class VirtualControllerConfigurationLoader {
     }
 
     public static void loadFromPreferences(final VirtualController controller, final Context context) {
-        SharedPreferences pref = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE);
+        SharedPreferences pref = getPreferences(controller, context);
 
         for (VirtualControllerElement element : controller.getElements()) {
-            String prefKey = ""+element.elementId;
+            String prefKey = getPreferenceKey(controller, element);
 
             String jsonConfig = pref.getString(prefKey, null);
             if (jsonConfig != null) {
